@@ -1,6 +1,6 @@
 # Roadmap
 
-**Project status:** Phase 1 complete; ready for targeted augmentation and glyph segmentation.  
+**Project status:** Phase 1 complete; Phase 2 in progress. Annotation infrastructure is done, but the segmentation engine does not yet work well enough (135/159 samples flagged in first-pass review).  
 **Last reviewed:** 2026-12-04
 
 ## Goal
@@ -31,14 +31,17 @@ Build a personal handwriting renderer from the supplied paper references and dig
 
 **Purpose:** turn the existing word-level paths into reusable handwriting material without losing natural joins. This review comes before any broad recollection, so additional capture requests can be exact.
 
-- [ ] Define a canonical glyph/ligature schema with physical units, baseline, x-height, ascender/descender metrics, word position and source provenance.
-- [ ] Build a reviewable workbench for marking glyph boundaries, splitting connected strokes and grouping multi-stroke glyphs.
-- [ ] Use prompt text and geometry to propose segmentation, but visually review ambiguous joins and stray marks.
-- [ ] Preserve common joined sequences (for example th, ti, in, ng, al, er, ch, st) where the captured writing supports them.
-- [ ] Label beginning, medial, final, capital and speed-related variants.
-- [ ] Keep annotations and corrections separate from the immutable raw export.
+- [x] Define a canonical glyph/ligature annotation schema with point provenance, physical metrics, word position and validation.
+- [x] Build a minimal, one-sample-at-a-time review screen modeled on the original capture app; it saves each decision automatically.
+- [x] Generate provisional character cuts from prompt text (x-proportional baseline only; fails on long or looped cursive words).
+- [ ] Hand-label a gold set of word boundaries (the 24 approved words plus ~20 hard ones) and score every segmenter against it.
+- [ ] Segmenter v2: candidate cut points from pen geometry, DP alignment to the prompt text, explicit handling of delayed strokes (i-dots, t-crossbars); pass a measured accuracy gate before any further review UI is built.
+- [ ] Review UI v2: draggable 1-D cut markers, words ordered by segmenter confidence.
+- [ ] Review flagged boundaries, ambiguous cursive joins, dots, crossbars and stray marks; preserve supported connected sequences (for example th, ti, in, ng, al, er, ch, st).
+- [ ] Label beginning, medial, final, capital and speed-related variants where evidence supports them.
+- [x] Keep annotations and corrections separate from the immutable raw export.
 
-**Exit criteria:** a reviewed glyph/ligature bank can assemble short unseen text from the current captures, with a glyph-level coverage report that exposes exact deficiencies.
+**Exit criteria (not yet met):** a corrected glyph/ligature bank can assemble short unseen text from the current captures, with a glyph-level coverage report that exposes exact deficiencies. A quick whole-word approval is only first-pass triage; flagged cursive and boundary cases still require correction.
 
 ## Phase 3 — Targeted capture augmentation
 

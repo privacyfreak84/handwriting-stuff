@@ -1,50 +1,52 @@
 # Personal Handwriting Renderer
 
-A stroke-based renderer built around the user's own handwriting samples and reference pages.
-
-## Goal
-
-Generate printable, vector-based pages that preserve the shape, spacing, irregularity, and page-level habits documented in the handwriting design specification. PDF is the first output target. The same vector representation should remain reusable for a future pen-plotter / G-code backend.
+A stroke-based handwriting renderer built from the writer's own tablet capture and photographed paper references. Raw pen paths are kept unchanged; all glyph decisions are stored in a separate, source-pinned annotation file.
 
 ## Current status
 
-- Phase 0 project foundation and source preservation: complete in this working bundle.
-- Phase 1 capture audit and reference comparison: complete; see [the audit report](reports/phase1/data-audit.md).
-- Interactive capture atlas: [open atlas.html](reports/phase1/atlas.html) in a modern browser. It embeds the source path points and works offline.
-- Phase 1 contact sheets: `reports/phase1/contact-sheet-01.png` through `contact-sheet-08.png`.
-- Phase 2 targeted capture augmentation: not started. The Phase 1 report identifies the remaining coverage gaps.
+- **Phase 1:** capture audit and reference comparison complete: 159 samples, 480 strokes, 107,733 points.
+- **Phase 2 (in progress, exit criteria not met):** the annotation schema, validator and review server are built and tested. The automatic letter-cut proposer is only a proportional x-width split (confidence 0.25). A first-pass review flagged 135 of 159 samples as needing fixes (24 approved), so the proposals are not yet usable. The next step is a better segmenter measured against a hand-labelled gold set; see [ROADMAP.md](ROADMAP.md).
+- **Later:** targeted recapture, synthesis, page composition and vector PDF.
 
-## Quick start
+## Start here
 
-Requires Python 3.10 or newer. The audit itself uses only the Python standard library.
+Requires Python 3.10 or newer. No extra packages or account are needed.
+
+1. Open a terminal in this folder.
+2. Run:
+
+   ```bash
+   python tools/segmentation_server.py
+   ```
+3. A browser tab opens. Press **Start checking**.
+4. For each word, press **Looks right**, **Needs fixing**, or **Skip**. That's all. The next word loads automatically and decisions save as you go.
+
+The review page is designed to resemble the original capture app: one large sample, a small set of obvious controls, and no editing panels.
+
+### If the browser does not open
+
+Go to <http://127.0.0.1:8765/>.
+
+### Stop the app
+
+Press `Ctrl+C` in the terminal.
+
+## Project checks
+
+Run the tests:
 
 ```bash
 python -m unittest discover -s tests -v
-python tools/phase1_audit.py data/raw/handwriting-capture-2026-12-04-13-35.json --out reports/phase1
 ```
 
-The audit command writes a Markdown report, sample and coverage CSVs, a JSON coverage summary, and a self-contained searchable HTML atlas. The contact sheets are a separate visual overview generated during Phase 1.
+Validate the saved annotation data:
 
-## Project principles
-
-- Preserve source captures and reference material unchanged.
-- Build from recorded pen paths, not a conventional static font.
-- Model handwriting variation at page, line, word, glyph, and stroke levels.
-- Keep context-dependent letterforms and common joins explicit.
-- Make generated output reproducible with a seed while allowing natural variation.
-- Validate against the supplied paper photographs, not only against synthetic previews.
-
-## Repository layout
-
-```text
-.
-├── README.md
-├── ROADMAP.md
-├── docs/             # design spec, source schema, provenance
-├── data/raw/         # immutable capture export, app, conversation and photos
-├── reports/phase1/   # audit, CSVs, contact sheets, HTML atlas
-├── tools/            # analysis and atlas builder
-└── tests/            # audit regression tests
+```bash
+python tools/validate_glyph_annotations.py
 ```
 
-See [ROADMAP.md](ROADMAP.md) for the staged engineering plan and [docs/design-spec.md](docs/design-spec.md) for the normalized design specification.
+The annotation file is `data/annotations/glyph-annotations.json`. The original capture in `data/raw/` is never changed.
+
+## Optional advanced editor
+
+The older point-range editor is still available at <http://127.0.0.1:8765/advanced> for detailed manual correction. You do not need it for the normal review flow.
