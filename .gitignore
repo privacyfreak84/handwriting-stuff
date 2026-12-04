@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+# The self-contained atlas embeds every raw pen point; keep generated locally.
+reports/phase1/atlas.html
