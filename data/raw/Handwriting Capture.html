@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Handwriting Capture</title>
+<style>
+  :root { --ink:#2a3f8f; --bg:#fbfaf7; --panel:#ecebe6; --fg:#1d1d1b; --muted:#6b6a64; }
+  html,body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #cv { position:fixed; inset:0; touch-action:none; display:block; }
+  #prompt { position:fixed; top:16px; left:0; right:180px; text-align:center; font-size:46px;
+    font-weight:600; pointer-events:none; letter-spacing:.01em; }
+  #sub { position:fixed; top:80px; left:0; right:180px; text-align:center; font-size:14px;
+    color:var(--muted); pointer-events:none; }
+  #side { position:fixed; top:0; right:0; bottom:0; width:180px; background:var(--panel);
+    display:flex; flex-direction:column; gap:10px; padding:12px; box-sizing:border-box; z-index:2; }
+  #side button { flex:1; font-size:20px; border:0; border-radius:10px; background:#fff; color:var(--fg);
+    cursor:pointer; touch-action:manipulation; }
+  #side button.next { background:var(--ink); color:#fff; flex:2.2; font-weight:600; }
+  #side button:active { filter:brightness(.9); }
+  #side .hint { font-size:11px; color:var(--muted); line-height:1.4; }
+  #status { position:fixed; left:12px; bottom:10px; font:12px ui-monospace, Menlo, monospace;
+    color:var(--muted); pointer-events:none; }
+  .overlay { position:fixed; inset:0; background:var(--bg); overflow:auto; z-index:5;
+    padding:32px 40px; box-sizing:border-box; }
+  .overlay[hidden], #cal[hidden] { display:none; }
+  .wrap { max-width:860px; margin:0 auto; }
+  h1 { font-size:26px; margin:0 0 6px; }
+  h2 { font-size:17px; margin:22px 0 8px; }
+  p, li { font-size:15px; line-height:1.55; }
+  ol { padding-left:22px; }
+  textarea { width:100%; height:220px; font:14px ui-monospace, Menlo, monospace; box-sizing:border-box;
+    padding:10px; border:1px solid #ccc; border-radius:8px; background:#fff; }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:12px 0; }
+  .btn { font-size:16px; padding:11px 18px; border-radius:9px; border:1px solid #bbb; background:#fff;
+    cursor:pointer; color:var(--fg); }
+  .btn.primary { background:var(--ink); color:#fff; border-color:var(--ink); font-weight:600; }
+  .btn:disabled { opacity:.45; cursor:default; }
+  .pill { font-size:13px; padding:4px 10px; border-radius:99px; background:var(--panel); color:var(--muted); }
+  .pill.ok { background:#dfeee0; color:#2c5d33; }
+  .pill.warn { background:#f6e6cf; color:#7a4b12; }
+  input[type=number] { width:64px; font-size:15px; padding:6px; }
+  #cal { position:fixed; inset:0; z-index:6; background:rgba(251,250,247,.97); touch-action:none; }
+  #calMsg { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center;
+    font-size:24px; max-width:640px; line-height:1.45; }
+  #calMsg small { display:block; font-size:15px; color:var(--muted); margin-top:10px; }
+  .corner { position:absolute; width:46px; height:46px; border:3px solid var(--ink); border-radius:50%;
+    box-sizing:border-box; animation:pulse 1s infinite alternate; }
+  @keyframes pulse { from { opacity:.35 } to { opacity:1 } }
+  #log { font:12px ui-monospace, Menlo, monospace; color:var(--muted); white-space:pre-wrap; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="prompt"></div>
+<div id="sub"></div>
+<div id="side">
+  <button class="next" id="bNext">Next ▶</button>
+  <button id="bUndo">Undo stroke</button>
+  <button id="bRedo">Clear / redo</button>
+  <button id="bSkip">Skip</button>
+  <button id="bMenu">Menu</button>
+  <div class="hint">Keys: Enter = next · Backspace = undo · R = clear · S = skip</div>
+</div>
+<div id="status"></div>
+
+<div id="cal" hidden><div id="calMsg"></div></div>
+
+<div class="overlay" id="setup">
+  <div class="wrap">
+    <h1>Handwriting capture</h1>
+    <p>Records your pen paths (position, time, pressure, tilt) for each prompt, so the replica engine can be built from your real strokes.</p>
+    <div class="row">
+      <span class="pill" id="dbPill">Connecting to storage…</span>
+      <span class="pill" id="countPill">0 samples saved</span>
+      <span class="pill" id="calPill">Not calibrated</span>
+    </div>
+
+    <h2>Before you start</h2>
+    <ol>
+      <li>Open this page in its own browser tab (not beside the chat), and make the browser fullscreen (F11). The tablet must be mapped to the whole screen.</li>
+      <li>Tape a plain sheet of paper over the tablet. It gives normal pen friction; the stylus works through it.</li>
+      <li>Write at your normal note-taking size and speed. Don't be careful. The quirks are the point.</li>
+      <li>Look at the paper, not the screen, while writing, the way you normally would. Glance at the screen only to check the prompt.</li>
+    </ol>
+
+    <h2>Prompts (one per line)</h2>
+    <textarea id="prompts" spellcheck="false"></textarea>
+    <div class="row">
+      <label>Passes <input type="number" id="passes" min="1" max="5" value="2"></label>
+      <label><input type="checkbox" id="shuffle" checked> Shuffle within each pass</label>
+      <button class="btn" id="bResetPrompts">Reset to default list</button>
+    </div>
+
+    <div class="row">
+      <button class="btn primary" id="bStart">Calibrate and start</button>
+      <button class="btn" id="bResume" disabled>Resume</button>
+      <button class="btn" id="bRecal">Recalibrate only</button>
+      <button class="btn" id="bDownload">Download backup</button>
+    </div>
+    <div id="log"></div>
+  </div>
+</div>
+
+<div class="overlay" id="done" hidden>
+  <div class="wrap">
+    <h1>All prompts done</h1>
+    <p id="doneMsg"></p>
+    <div class="row">
+      <button class="btn primary" id="bBack">Back to menu</button>
+      <button class="btn" id="bDownload2">Download backup</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const ACTIVE_W_MM = 160.02, ACTIVE_H_MM = 101.6;
+  const LS_KEY = 'hwcap.v1';
+  const DEFAULT_PROMPTS = [
+    'The','This','Thermal','Copper','Silicon','Oxide','Electron','Failure','Metal','Insulators',
+    'Semiconductors','Breakdown','Dielectric','Store','Iron','Ceramics',
+    'conductor','resistance','current','density','insulator','sudden','static','charge','damages',
+    'cracks','solder','joints','repeated','heating','cooling','surface','layer','atoms','move',
+    'along','gaps','lumps','others','path','very','flow','process','fatigue','corrosion','humidity',
+    'radiation','vibration','bending','pressure','magnetic','ferrites','plastic','between','properly',
+    'physical','quickly','size','job','expansion','oxidation','conductivity','field','glass','rubber',
+    'mica','show','spark','voids','hillocks','interconnect','with','which','from','into',
+    'heat, dust, light.','Ex- Cu, Al','(gap) (bump)','1. 2. 3. 4. 5.','0 6 7 8 9'
+  ];
+
+  // ---------- state ----------
+  let state = loadLocal() || { cal:null, samples:[], queue:[], idx:0 };
+  let db = null, dbReady = false, dbCount = 0;
+  let strokes = [];          // current sample: [{type, pts:[[x,y,t,p,tx,ty]]}]
+  let active = null;         // stroke in progress
+  let t0 = null;             // sample start (performance time)
+  let rateInfo = '';
+
+  const $ = id => document.getElementById(id);
+  const cv = $('cv'), ctx = cv.getContext('2d');
+
+  function loadLocal(){ try { const s = localStorage.getItem(LS_KEY); return s ? JSON.parse(s) : null; } catch(e){ return null; } }
+  function saveLocal(){ try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){ log('Local save failed (storage full or blocked) — data still goes to Claude storage if connected.'); } }
+  function log(m){ $('log').textContent = (new Date().toLocaleTimeString()) + '  ' + m + '\n' + $('log').textContent; }
+
+  // ---------- storage (Claude db) ----------
+  (async () => {
+    try {
+      if (!window.claude || !window.claude.use) throw new Error('no runtime');
+      db = await window.claude.use('db');
+    } catch(e) { db = null; }
+    if (db) { dbReady = true; setPill('dbPill', 'Saving to Claude storage', 'ok'); syncPending(); }
+    else setPill('dbPill', 'Claude storage unavailable — use Download backup', 'warn');
+  })();
+
+  async function writeSample(s){
+    if (!db) return false;
+    try {
+      const { synced, ...doc } = s;
+      await db.doc('samples/' + s.id).set(doc);
+      s.synced = true; dbCount++; return true;
+    } catch(e){ log('Storage write failed for "' + s.prompt + '": ' + (e && e.message || e)); return false; }
+  }
+  async function syncPending(){
+    for (const s of state.samples) { if (!s.synced) await writeSample(s); }
+    saveLocal(); refreshPills();
+  }
+
+  // ---------- UI helpers ----------
+  function setPill(id, text, cls){ const el=$(id); el.textContent=text; el.className='pill'+(cls?' '+cls:''); }
+  function refreshPills(){
+    const n = state.samples.length, synced = state.samples.filter(s=>s.synced).length;
+    setPill('countPill', n + ' samples captured' + (dbReady ? ' · ' + synced + ' saved to Claude' : ''), n? 'ok':'');
+    if (state.cal) setPill('calPill', 'Calibrated · ' + state.cal.mmPerPxX.toFixed(3) + ' × ' + state.cal.mmPerPxY.toFixed(3) + ' mm/px', 'ok');
+    else setPill('calPill', 'Not calibrated', 'warn');
+    $('bResume').disabled = !(state.cal && state.queue.length && state.idx < state.queue.length);
+  }
+  function show(id, on){ $(id).hidden = !on; }
+
+  function resize(){
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
+    cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0); redraw();
+  }
+  addEventListener('resize', resize);
+
+  function drawStroke(s){
+    const p = s.pts; if (!p.length) return;
+    ctx.strokeStyle = '#2a3f8f'; ctx.lineCap='round'; ctx.lineJoin='round';
+    if (p.length === 1) { ctx.beginPath(); ctx.arc(p[0][0], p[0][1], 1.6, 0, 7); ctx.fillStyle='#2a3f8f'; ctx.fill(); return; }
+    for (let i=1;i<p.length;i++){
+      ctx.lineWidth = 1.2 + 3.2 * Math.max(p[i][3], 0.05);
+      ctx.beginPath(); ctx.moveTo(p[i-1][0], p[i-1][1]); ctx.lineTo(p[i][0], p[i][1]); ctx.stroke();
+    }
+  }
+  function redraw(){
+    ctx.clearRect(0,0,innerWidth,innerHeight);
+    for (const s of strokes) drawStroke(s);
+    if (active) drawStroke(active);
+  }
+  function updatePrompt(){
+    const q = state.queue[state.idx];
+    if (!q) { $('prompt').textContent=''; $('sub').textContent=''; return; }
+    $('prompt').textContent = q.prompt;
+    $('sub').textContent = 'Pass ' + q.pass + ' · ' + (state.idx+1) + ' of ' + state.queue.length + ' · write it once, then Next';
+  }
+  function status(){
+    $('status').textContent = rateInfo + (dbReady ? '' : '  ·  storage offline — backups are local only');
+  }
+
+  // ---------- queue ----------
+  function buildQueue(){
+    const lines = $('prompts').value.split('\n').map(s=>s.trim()).filter(Boolean);
+    const passes = Math.max(1, Math.min(5, parseInt($('passes').value)||1));
+    const q = [];
+    for (let p=1;p<=passes;p++){
+      const arr = lines.slice();
+      if ($('shuffle').checked) for (let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+      arr.forEach(t => q.push({prompt:t, pass:p}));
+    }
+    state.queue = q; state.idx = 0; state.promptText = $('prompts').value; saveLocal();
+  }
+
+  // ---------- calibration ----------
+  const CORNERS = [['TL','top-left'],['TR','top-right'],['BR','bottom-right'],['BL','bottom-left']];
+  let calPts = {}, calStep = 0, afterCal = null;
+  function startCal(then){
+    calPts = {}; calStep = 0; afterCal = then;
+    show('cal', true); renderCal();
+  }
+  function renderCal(){
+    const el = $('cal'); el.querySelectorAll('.corner').forEach(c=>c.remove());
+    if (calStep >= 4) return;
+    const [k, name] = CORNERS[calStep];
+    const c = document.createElement('div'); c.className='corner';
+    c.style[k[0]==='T'?'top':'bottom'] = '-23px'; c.style[k[1]==='L'?'left':'right'] = '-23px';
+    el.appendChild(c);
+    $('calMsg').innerHTML = 'Press the pen on the <b>' + name + '</b> corner of the tablet\'s active area.' +
+      '<small>Step ' + (calStep+1) + ' of 4. Use the corner marks on the tablet. The circle on screen shows which corner.</small>';
+  }
+  $('cal').addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const [k] = CORNERS[calStep];
+    calPts[k] = {x:e.clientX, y:e.clientY};
+    calStep++;
+    if (calStep < 4) { renderCal(); return; }
+    const P = calPts;
+    const wPx = ((P.TR.x-P.TL.x)+(P.BR.x-P.BL.x))/2, hPx = ((P.BL.y-P.TL.y)+(P.BR.y-P.TR.y))/2;
+    if (wPx < 200 || hPx < 120) {
+      $('calMsg').innerHTML = 'That didn\'t look right (the corners were too close together). Let\'s try again.<small>Make sure the browser is fullscreen and the tablet maps to the whole screen.</small>';
+      calPts = {}; calStep = 0; setTimeout(renderCal, 1600); return;
+    }
+    state.cal = {
+      ox:(P.TL.x+P.BL.x)/2, oy:(P.TL.y+P.TR.y)/2,
+      mmPerPxX: ACTIVE_W_MM / wPx, mmPerPxY: ACTIVE_H_MM / hPx,
+      corners:P, viewport:[innerWidth, innerHeight], dpr: window.devicePixelRatio||1, at: new Date().toISOString()
+    };
+    saveLocal(); refreshPills(); show('cal', false);
+    const ratio = state.cal.mmPerPxX / state.cal.mmPerPxY;
+    log('Calibrated. x ' + state.cal.mmPerPxX.toFixed(4) + ' mm/px, y ' + state.cal.mmPerPxY.toFixed(4) + ' mm/px (stretch ' + ((ratio-1)*100).toFixed(1) + '%, corrected automatically).');
+    if (afterCal) afterCal();
+  });
+
+  // ---------- capture ----------
+  function px2mm(x,y){ const c=state.cal; return [(x-c.ox)*c.mmPerPxX, (y-c.oy)*c.mmPerPxY]; }
+  function addPt(ev){
+    if (t0 === null) t0 = ev.timeStamp;
+    active.pts.push([ev.clientX, ev.clientY, ev.timeStamp - t0, ev.pressure || 0, ev.tiltX || 0, ev.tiltY || 0]);
+  }
+  cv.addEventListener('pointerdown', e => {
+    if (!state.queue[state.idx]) return;
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch(_){}
+    active = { type: e.pointerType, pts: [] }; addPt(e); redraw();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!active) return;
+    const evs = (e.getCoalescedEvents && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
+    for (const ce of evs) addPt(ce);
+    redraw();
+  });
+  function endStroke(e){
+    if (!active) return;
+    if (active.pts.length) {
+      strokes.push(active);
+      const p = active.pts, dur = (p[p.length-1][2] - p[0][2]) / 1000;
+      if (dur > 0.15) rateInfo = 'last stroke: ' + p.length + ' pts, ' + Math.round(p.length/dur) + ' Hz, input: ' + active.type +
+        (active.type !== 'pen' ? '  ⚠ not detected as a pen' : '') + ', max pressure ' + Math.max(...p.map(q=>q[3])).toFixed(2);
+      status();
+    }
+    active = null; redraw();
+  }
+  cv.addEventListener('pointerup', endStroke);
+  cv.addEventListener('pointercancel', endStroke);
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+
+  function enc(s){
+    return s.pts.map(p => { const [x,y] = px2mm(p[0],p[1]);
+      return [x.toFixed(3), y.toFixed(3), Math.round(p[2]), (+p[3]).toFixed(3), Math.round(p[4]), Math.round(p[5])].join(','); }).join(';');
+  }
+  async function next(){
+    const q = state.queue[state.idx]; if (!q) return;
+    if (!strokes.length) return; // nothing written: use Skip instead
+    const s = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2,7),
+      prompt: q.prompt, pass: q.pass, order: state.idx, createdAt: new Date().toISOString(),
+      device: 'XP-Pen Deco Fun S', units: 'mm,mm,ms,pressure0-1,tiltX,tiltY',
+      pointerType: strokes[0].type, nStrokes: strokes.length,
+      strokes: strokes.map(enc), cal: { mmPerPxX: state.cal.mmPerPxX, mmPerPxY: state.cal.mmPerPxY },
+      synced: false
+    };
+    state.samples.push(s); state.idx++; strokes = []; t0 = null; saveLocal(); redraw(); updatePrompt();
+    const ok = await writeSample(s); saveLocal(); refreshPills();
+    if (!ok && dbReady) status();
+    if (state.idx >= state.queue.length) finish();
+  }
+  function finish(){
+    const n = state.samples.length, synced = state.samples.filter(s=>s.synced).length;
+    $('doneMsg').textContent = n + ' samples captured, ' + synced + ' saved to Claude storage. Go back to the chat and say you\'re done. ' +
+      (synced < n ? 'Some samples are not in Claude storage yet; use Download backup and attach the file in the chat.' : '');
+    show('done', true);
+  }
+
+  $('bNext').onclick = next;
+  $('bUndo').onclick = () => { strokes.pop(); redraw(); };
+  $('bRedo').onclick = () => { strokes = []; t0 = null; redraw(); };
+  $('bSkip').onclick = () => { strokes = []; t0 = null; state.idx++; saveLocal(); redraw(); updatePrompt(); if (state.idx >= state.queue.length) finish(); };
+  $('bMenu').onclick = () => { refreshPills(); show('setup', true); };
+  addEventListener('keydown', e => {
+    if (!$('setup').hidden || !$('done').hidden || !$('cal').hidden) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); }
+    else if (e.key === 'Backspace') { e.preventDefault(); $('bUndo').onclick(); }
+    else if (e.key === 'r' || e.key === 'R') $('bRedo').onclick();
+    else if (e.key === 's' || e.key === 'S') $('bSkip').onclick();
+  });
+
+  async function goFullscreen(){ try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); } catch(e){} }
+  function beginCapture(){ show('setup', false); show('done', false); strokes = []; t0 = null; resize(); updatePrompt(); status(); }
+
+  $('bStart').onclick = async () => { await goFullscreen(); buildQueue(); show('setup', false); setTimeout(() => startCal(beginCapture), 250); };
+  $('bResume').onclick = async () => { await goFullscreen(); beginCapture(); };
+  $('bRecal').onclick = async () => { await goFullscreen(); show('setup', false); setTimeout(() => startCal(() => show('setup', true)), 250); };
+  $('bResetPrompts').onclick = () => { $('prompts').value = DEFAULT_PROMPTS.join('\n'); };
+  $('bBack').onclick = () => { show('done', false); refreshPills(); show('setup', true); };
+
+  async function download(){
+    const data = JSON.stringify({ exportedAt:new Date().toISOString(), cal: state.cal, samples: state.samples });
+    try {
+      const dl = await window.claude.use('downloads');
+      if (!dl) throw new Error('Downloads are not available in this view.');
+      await dl.save({ filename: 'handwriting-capture-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json', data });
+      log('Backup saved.');
+    } catch(e) { log('Download did not happen: ' + (e && e.message || e)); }
+  }
+  $('bDownload').onclick = download; $('bDownload2').onclick = download;
+
+  // ---------- init ----------
+  $('prompts').value = state.promptText || DEFAULT_PROMPTS.join('\n');
+  resize(); refreshPills(); updatePrompt(); status();
+})();
+</script>
+</body>
+</html>
