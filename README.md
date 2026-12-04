@@ -1,41 +1,50 @@
 # Personal Handwriting Renderer
 
-A stroke-based renderer built from the user's own handwriting captures and paper-reference photographs.
+A stroke-based renderer built around the user's own handwriting samples and reference pages.
+
+## Goal
+
+Generate printable, vector-based pages that preserve the shape, spacing, irregularity, and page-level habits documented in the handwriting design specification. PDF is the first output target. The same vector representation should remain reusable for a future pen-plotter / G-code backend.
 
 ## Current status
 
-**Phase 1 is complete.** The capture export has been audited and compared with the three paper reference photographs.
+- Phase 0 project foundation and source preservation: complete in this working bundle.
+- Phase 1 capture audit and reference comparison: complete; see [the audit report](reports/phase1/data-audit.md).
+- Interactive capture atlas: [open atlas.html](reports/phase1/atlas.html) in a modern browser. It embeds the source path points and works offline.
+- Phase 1 contact sheets: `reports/phase1/contact-sheet-01.png` through `contact-sheet-08.png`.
+- Phase 2 targeted capture augmentation: not started. The Phase 1 report identifies the remaining coverage gaps.
 
-- [Development roadmap](ROADMAP.md)
-- [Phase 1 summary](reports/phase1-summary.md)
+## Quick start
 
-## Phase 1 baseline
+Requires Python 3.10 or newer. The audit itself uses only the Python standard library.
 
-| Measure | Result |
-| --- | ---: |
-| Samples | 159 |
-| Unique prompts | 80 |
-| Strokes | 480 |
-| Pen points | 107,733 |
-| Structural validation errors | 0 |
-| Pen input | 159/159 |
-| Prompts with two repetitions | 79/80 |
+```bash
+python -m unittest discover -s tests -v
+python tools/phase1_audit.py data/raw/handwriting-capture-2026-12-04-13-35.json --out reports/phase1
+```
 
-All ten digits already appear in prompt text. Rare letters, most uppercase letters, punctuation and technical symbols have weaker coverage. The next step is to inspect actual glyph forms and joins before requesting more samples.
-
-The complete Phase 1 working bundle, including immutable source files, analysis code, test suite, detailed reports, contact sheets and searchable stroke-replay atlas, is supplied separately in this conversation. Raw handwriting data and large generated viewer assets are not committed to this repository at this stage.
+The audit command writes a Markdown report, sample and coverage CSVs, a JSON coverage summary, and a self-contained searchable HTML atlas. The contact sheets are a separate visual overview generated during Phase 1.
 
 ## Project principles
 
-- Preserve original capture data and reference material unchanged.
-- Build around real pen paths, not a conventional static font.
-- Preserve contextual joins and common ligatures.
-- Apply correlated variation across page, line, word, glyph and stroke levels.
-- Make generation reproducible with a seed.
-- Validate against supplied paper pages and printed proofs.
+- Preserve source captures and reference material unchanged.
+- Build from recorded pen paths, not a conventional static font.
+- Model handwriting variation at page, line, word, glyph, and stroke levels.
+- Keep context-dependent letterforms and common joins explicit.
+- Make generated output reproducible with a seed while allowing natural variation.
+- Validate against the supplied paper photographs, not only against synthetic previews.
 
-## Next milestone
+## Repository layout
 
-Build a human-reviewable stroke-to-glyph and ligature annotation workbench. Use it to make a glyph-level coverage report, then collect only specific missing shapes and positional variants.
+```text
+.
+├── README.md
+├── ROADMAP.md
+├── docs/             # design spec, source schema, provenance
+├── data/raw/         # immutable capture export, app, conversation and photos
+├── reports/phase1/   # audit, CSVs, contact sheets, HTML atlas
+├── tools/            # analysis and atlas builder
+└── tests/            # audit regression tests
+```
 
-See [ROADMAP.md](ROADMAP.md) for the staged plan.
+See [ROADMAP.md](ROADMAP.md) for the staged engineering plan and [docs/design-spec.md](docs/design-spec.md) for the normalized design specification.
