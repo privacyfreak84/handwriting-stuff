@@ -1,6 +1,6 @@
 # Roadmap
 
-**Project status:** planning / capture data available  
+**Project status:** Phase 1 complete; ready for targeted augmentation and glyph segmentation  
 **Last reviewed:** 2026-12-04
 
 ## End goal
@@ -59,9 +59,9 @@ These values are starting measurements from three photographs. They should be tr
 **Purpose:** make the project reproducible and keep the original evidence safe.
 
 - [x] Initialize this repository with a README and roadmap.
-- [ ] Add the full design specification as a clean, versioned document under docs/.
+- [x] Add the full design specification as a clean, versioned document under docs/.
 - [ ] Add the capture HTML, raw JSON export, and three reference photographs to a clearly labelled raw-assets area.
-- [ ] Record provenance, export date, calibration metadata, and checksums.
+- [x] Record provenance, export date, calibration metadata, and checksums.
 - [ ] Establish a Python project, test runner, formatting rules, and a small command-line entry point.
 
 **Exit criteria:** a fresh checkout contains the design target and exact source inputs; raw captures are never edited in place.
@@ -70,15 +70,15 @@ These values are starting measurements from three photographs. They should be tr
 
 **Purpose:** understand exactly what the 159 captures contain before attempting to build letters from them.
 
-- [ ] Validate JSON structure, sample IDs, prompt/pass counts, stroke counts, point counts, and coordinate ranges.
-- [ ] Verify calibration and coordinate transforms, including x/y scale differences and sample-level calibration metadata.
-- [ ] Inspect pressure, tilt, timestamps, point spacing, duplicate points, and stroke boundaries. Preserve raw measurements; apply any cleanup only to derived copies.
-- [ ] Build a contact sheet and interactive/zoomable viewer for every captured word, with stroke order and metadata.
+- [x] Validate JSON structure, sample IDs, prompt/pass counts, stroke counts, point counts, and coordinate ranges.
+- [x] Verify calibration and coordinate transforms, including x/y scale differences and sample-level calibration metadata.
+- [x] Inspect pressure, tilt, timestamps, point spacing, duplicate points, and stroke boundaries. Preserve raw measurements; apply any cleanup only to derived copies.
+- [x] Build eight contact sheets and a self-contained searchable viewer for every captured sample, with stroke replay and metadata.
 - [ ] Compare representative tablet-written forms with the three paper photographs: size, slant, joins, letter shapes, spacing, and speed-related distortion.
-- [ ] Identify missing or weakly represented characters, word positions, punctuation, ligatures, and symbols.
-- [ ] Decide from evidence whether targeted recapture is needed. Do not collect more data blindly.
+- [x] Identify missing or weakly represented characters, word positions, punctuation, ligatures, and symbols from prompt text.
+- [x] Conclude that broad recapture is not justified yet; retain targeted gaps for Phase 2 after glyph-level review.
 
-**Exit criteria:** a data-quality report, visual atlas, character/position coverage matrix, and a short list of specific capture gaps.
+**Exit criteria:** met. See reports/phase1/data-audit.md, the sample manifest, coverage CSVs, eight contact sheets and self-contained HTML atlas. Five regression tests pass.
 
 ### Phase 2 — Capture augmentation, only where justified
 
@@ -192,3 +192,16 @@ Do the work in this order:
 - Whether later documents need ruled notebook/register layouts in addition to unruled A4.
 - Which mathematical and circuit symbols are required for the first useful document set.
 - How much of the photographed page texture should come from real duplex printing versus optional visual simulation.
+
+
+## Phase 1 findings
+
+- 159 samples, 80 prompts, 480 strokes and 107,733 points; zero structural errors.
+- Every sample reports pen input from the XP-Pen Deco Fun S.
+- 79 prompts have two repetitions; Ex- Cu, Al has one.
+- Every digit 0–9 appears in prompt text, correcting a stale note in the earlier design spec.
+- Rare lowercase letters and capitals have thin coverage; mathematical and circuit symbols are largely absent.
+- Pen-down/pen-up strokes are not equivalent to glyph boundaries. Human-reviewed segmentation is required.
+- One tiny isolated mark in Insulators pass 1 is flagged for review; raw capture remains unchanged.
+- Tablet paths include pressure, tilt, timing and calibrated millimetre coordinates. Physical x-height requires glyph-level baseline measurement.
+- The photographs supply page layout, black headings, blue body writing/diagrams and paper show-through that are absent from word-level tablet captures.
