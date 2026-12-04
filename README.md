@@ -4,13 +4,10 @@ A stroke-based renderer built from the user's own handwriting captures and paper
 
 ## Current status
 
-**Phase 1 is complete.** The capture export has been audited, all 159 samples are browsable in a self-contained local HTML atlas, and the digit/letter coverage has been compared against the earlier design brief.
+**Phase 1 is complete.** The capture export has been audited and compared with the three paper reference photographs.
 
 - [Development roadmap](ROADMAP.md)
-- [Phase 1 audit report](reports/phase1/data-audit.md)
-- [Design specification](docs/design-spec.md)
-- [Capture data format](docs/data-format.md)
-- [Raw source inventory and SHA-256 hashes](docs/source-inventory.md)
+- [Phase 1 summary](reports/phase1-summary.md)
 
 ## Phase 1 baseline
 
@@ -21,35 +18,24 @@ A stroke-based renderer built from the user's own handwriting captures and paper
 | Strokes | 480 |
 | Pen points | 107,733 |
 | Structural validation errors | 0 |
-| Pointer type | Pen, 159/159 |
+| Pen input | 159/159 |
 | Prompts with two repetitions | 79/80 |
 
-All ten digits appear in the current prompt text. The old design-spec note saying that 0 and 6–9 were missing is stale. Low-frequency letters, capitals, punctuation and technical symbols still need attention.
+All ten digits already appear in prompt text. Rare letters, most uppercase letters, punctuation and technical symbols have weaker coverage. The next step is to inspect actual glyph forms and joins before requesting more samples.
 
-## Run the audit locally
-
-Requires Python 3.10 or newer. The audit tool uses only the Python standard library.
-
-    python -m unittest discover -s tests -v
-    python tools/phase1_audit.py data/raw/handwriting-capture-2026-12-04-13-35.json --out reports/phase1
-
-The self-contained reports/phase1/atlas.html embeds the captured paths and is generated locally. It is intentionally not tracked in Git because it is a multi-megabyte derived viewer. Eight PNG contact sheets are included in the downloadable Phase 1 bundle.
+The complete Phase 1 working bundle, including immutable source files, analysis code, test suite, detailed reports, contact sheets and searchable stroke-replay atlas, is supplied separately in this conversation. Raw handwriting data and large generated viewer assets are not committed to this repository at this stage.
 
 ## Project principles
 
 - Preserve original capture data and reference material unchanged.
-- Use recorded pen paths as the foundation, not a conventional static font.
+- Build around real pen paths, not a conventional static font.
 - Preserve contextual joins and common ligatures.
 - Apply correlated variation across page, line, word, glyph and stroke levels.
 - Make generation reproducible with a seed.
-- Validate against the supplied paper pages and physical print proofs.
+- Validate against supplied paper pages and printed proofs.
 
-## Repository layout
+## Next milestone
 
-    docs/             design target, schema and source provenance
-    data/raw/         instructions for adding immutable local source files
-    tools/            audit and atlas-generation code
-    tests/            regression tests
-    reports/phase1/   audit, CSV coverage reports and sample manifest
+Build a human-reviewable stroke-to-glyph and ligature annotation workbench. Use it to make a glyph-level coverage report, then collect only specific missing shapes and positional variants.
 
-The complete local Phase 1 bundle contains the original source material, searchable atlas and contact sheets, in addition to the repository-tracked project files.
+See [ROADMAP.md](ROADMAP.md) for the staged plan.
