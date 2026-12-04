@@ -1,0 +1,12 @@
+HANDWRITING PROJECT: START HERE
+
+1. Extract this ZIP.
+2. Open a terminal inside the extracted handwriting-phase1 folder.
+3. Run: python tools/segmentation_server.py
+4. Your browser opens. Click “Start checking”.
+
+For each word, press “Looks right”, “Needs fixing”, or “Skip”.
+The choice saves automatically and the next word appears.
+Close the browser whenever you like. Reopen the app later to resume.
+
+To stop the app, press Ctrl+C in the terminal.
