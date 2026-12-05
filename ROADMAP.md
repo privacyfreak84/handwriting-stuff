@@ -34,8 +34,8 @@ Build a personal handwriting renderer from the supplied paper references and dig
 - [x] Define a canonical glyph/ligature annotation schema with point provenance, physical metrics, word position and validation.
 - [x] Build a minimal, one-sample-at-a-time review screen modeled on the original capture app; it saves each decision automatically.
 - [x] Generate provisional character cuts from prompt text (x-proportional baseline only; fails on long or looped cursive words).
-- [ ] Hand-label a gold set of 36 hard words with `tools/gold_labeller.html` (self-contained page; export `gold-boundaries.json` into `data/gold/`) and score every segmenter against it.
-- [ ] Segmenter v2 (`tools/segmenter_v2.py`, first version built: candidate cuts from pen geometry, DP alignment to the prompt, delayed-stroke assignment; invariant tests pass). Still to do: measure against the gold set and pass an accuracy gate before any further review UI is built.
+- [x] Hand-label a gold set (34 words, 242 boundaries, `data/gold/gold-boundaries.json`) and score every segmenter against it (`tools/gold_eval.py`; dev/test split).
+- [ ] Segmenter v2 (`tools/segmenter_v2.py`, first version built: candidate cuts from pen geometry, DP alignment to the prompt, delayed-stroke assignment; invariant tests pass). Measured on held-out gold: 55% of letters correct (old split: 38%), so the full-automation gate is not met; see `reports/phase2/segmenter-v2-eval.md`.
 - [ ] Review UI v2: draggable 1-D cut markers, words ordered by segmenter confidence.
 - [ ] Review flagged boundaries, ambiguous cursive joins, dots, crossbars and stray marks; preserve supported connected sequences (for example th, ti, in, ng, al, er, ch, st).
 - [ ] Label beginning, medial, final, capital and speed-related variants where evidence supports them.
