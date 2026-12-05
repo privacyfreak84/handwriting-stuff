@@ -54,3 +54,33 @@ class SegmenterV2Invariants(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CutModelAndGoldGate(unittest.TestCase):
+    def test_shipped_model_round_trips_and_matches_feature_list(self):
+        from tools import cut_model as cm
+        path = Path(__file__).resolve().parents[1] / "data/models/cut_model.json"
+        m = cm.CutModel.load(path)
+        self.assertEqual(len(m.coef), len(cm.FEATURES))
+        again = cm.CutModel.from_json(m.to_json())
+        self.assertEqual(m.bias, again.bias)
+
+    def test_heldout_gold_gate(self):
+        """Fit on the dev half only; the test half must beat the old x-width split by a clear margin."""
+        try:
+            import sklearn  # noqa: F401
+        except ImportError:
+            self.skipTest("scikit-learn not installed")
+        from tools import segmenter_v2 as S
+        from tools import train_cut_model as T
+        from tools.gold_eval import evaluate, split_words
+        dev = split_words(T.gold["words"], "dev"); test = split_words(T.gold["words"], "test")
+        saved = (S.CUT_MODEL, dict(S.PARAMS))
+        try:
+            S.set_cut_model(T.fit_on(dev)); S.PARAMS.update({"model_weight": 2.0, "width_weight": 1.0})
+            v2 = evaluate("v2", verbose=False, words=test); old = evaluate("old", verbose=False, words=test)
+        finally:
+            S.set_cut_model(saved[0]); S.PARAMS.update(saved[1])
+        self.assertGreaterEqual(v2["letters_correct"][0.7], 0.45)
+        self.assertGreater(v2["letters_correct"][0.7], old["letters_correct"][0.7] + 0.08)
+        self.assertGreaterEqual(v2["delayed_accuracy"], 0.75)
