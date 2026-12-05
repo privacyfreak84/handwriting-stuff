@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boundary review</title>
+<style>
+:root{--bg:#fafaf7;--fg:#1d1d1b;--mut:#6b6b66;--line:#d9d9d2;--acc:#1f5eff;--ok:#1a7f37;--warn:#c25e00;--bad:#c62828;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#171715;--fg:#ececE6;--mut:#9a9a92;--line:#3a3a36;--acc:#7aa2ff;--ok:#56c271;--warn:#f0a050;--bad:#ff7b72;--card:#22221f}}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg);display:flex;flex-direction:column}
+header{padding:9px 16px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+h1{font-size:15px;margin:0}.mut{color:var(--mut)}
+#layout{flex:1;display:flex;min-height:0}
+aside{width:230px;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+aside .ctl{padding:8px 10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+#list{overflow:auto;flex:1}
+.item{display:flex;justify-content:space-between;gap:6px;padding:5px 10px;cursor:pointer;border-bottom:1px solid var(--line)}
+.item:hover{background:var(--line)}.item.cur{background:var(--acc);color:#fff}
+.chip{font-size:11px;padding:0 6px;border-radius:9px;border:1px solid currentColor;white-space:nowrap}
+.chip.reviewed{color:var(--ok)}.chip.edited{color:var(--acc)}.chip.skipped{color:var(--bad)}.chip.todo{color:var(--mut)}
+.item.cur .chip{color:#fff}
+main{flex:1;padding:12px 16px;overflow:auto;min-width:0}
+#word{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 4px;align-items:center}
+.L{min-width:34px;padding:3px 8px;border-radius:8px;border:2px solid var(--line);font:600 21px ui-monospace,monospace;text-align:center;background:transparent;color:var(--fg)}
+.L.btn{cursor:pointer;box-shadow:0 0 0 3px rgba(31,94,255,.25)}.L.btn:hover{background:var(--line)}
+#msg{min-height:22px;margin:2px 0 8px}
+canvas{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;display:block;touch-action:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+button.b,select{padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+button.b:hover{background:var(--line)}button.p{background:var(--acc);color:#fff;border-color:var(--acc)}button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+button:disabled{opacity:.4;cursor:default}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:12.5px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+</style></head><body>
+<header><h1>Boundary review</h1><span class="mut" id="prog"></span><span style="flex:1"></span>
+<button class="b" id="import">Import…</button><input type="file" id="file" accept=".json" hidden>
+<button class="b p" id="export">Export reviewed JSON</button></header>
+<div id="layout">
+<aside><div class="ctl">
+ <select id="order"><option value="unc">Least confident first</option><option value="conf">Most confident first</option><option value="az">A–Z</option></select>
+ <label class="mut"><input type="checkbox" id="hide" checked> hide finished words</label></div>
+ <div id="list"></div></aside>
+<main>
+ <div id="word"></div><div id="msg"></div>
+ <canvas id="cv" width="1200" height="340"></canvas>
+ <div class="legend">
+  <span><span class="dot" style="background:#000"></span>cut marker (drag to another valley)</span>
+  <span><span class="dot" style="border:2px solid #c25e00"></span>orange ring = model unsure</span>
+  <span><span class="dot" style="border:1.5px solid #888"></span>hollow = candidate valley (darker = likelier)</span>
+  <span>Hold <kbd>Shift</kbd> while dragging to place anywhere on the path. Click a grey dot/bar, then its letter.</span></div>
+ <div class="row">
+  <button class="b ok" id="accept">Accept &amp; next (Enter)</button>
+  <button class="b" id="undo">Undo (Backspace)</button><button class="b" id="reset">Reset to proposal (R)</button>
+  <button class="b" id="skip">Skip word (S)</button>
+  <button class="b" id="prev">&larr;</button><button class="b" id="next">&rarr;</button></div>
+</main></div>
+<script>
+const DATA = __DATA__;
+const SHA = "__SHA__";
+const KEY = "boundary-review-v1-" + SHA.slice(0,12);
+const COL = ["#1f77b4","#ff7f0e","#2ca02c","#d62728","#9467bd","#8c564b","#e377c2","#7f7f7f","#bcbd22","#17becf"];
+const $ = id => document.getElementById(id);
+const cv = $("cv"), ctx = cv.getContext("2d");
+const W = {}; DATA.words.forEach(w => W[w.id] = w);
+
+// ---------- state ----------
+let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e) { saved = {}; }
+const state = {};      // id -> {cuts, delayed, status, edited, goldInit}
+function initial(w){
+  const g = w.gold;
+  if (g && g.skipped) return {cuts: w.prop.cuts.map(c=>c.slice()), delayed: {...w.prop.delayed}, status:"skipped", edited:false, gold:true};
+  if (g) return {cuts: g.cuts.map(c=>c.slice()), delayed: {...g.delayed}, status:"reviewed", edited:false, gold:true};
+  return {cuts: w.prop.cuts.map(c=>c.slice()), delayed: {...w.prop.delayed}, status:"todo", edited:false};
+}
+DATA.words.forEach(w => { state[w.id] = saved[w.id] ? saved[w.id] : initial(w); });
+function persist(){
+  const out = {}; DATA.words.forEach(w => { const s = state[w.id]; if (s.status !== "todo" || s.edited || s.touched) out[w.id] = s; });
+  try { localStorage.setItem(KEY, JSON.stringify(out)); } catch(e){}
+}
+function propOf(w){ return {cuts: w.prop.cuts, delayed: w.prop.delayed}; }
+function baseline(w){ return w.gold && !w.gold.skipped ? {cuts:w.gold.cuts, delayed:w.gold.delayed} : propOf(w); }
+function sameLabel(a, b){ return JSON.stringify(a.cuts) === JSON.stringify(b.cuts) && JSON.stringify(a.delayed) === JSON.stringify(b.delayed); }
+
+let cur = DATA.words[0].id; let hist = []; let drag = null; let selD = null; let hover = null;
+const W0 = () => W[cur], S0 = () => state[cur];
+
+// ---------- geometry ----------
+const geomCache = {};
+function geom(w){
+  if (geomCache[w.id]) return geomCache[w.id];
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  w.strokes.forEach(s=>{ for(let i=0;i<s.length;i+=2){ x0=Math.min(x0,s[i]);x1=Math.max(x1,s[i]);y0=Math.min(y0,s[i+1]);y1=Math.max(y1,s[i+1]);} });
+  const padX = 24, padTop = 40, padBot = 20;
+  const k = Math.min((cv.width-2*padX)/(x1-x0), (cv.height-padTop-padBot)/(y1-y0));
+  const ox = (cv.width-(x1-x0)*k)/2 - x0*k, oy = padTop + ((cv.height-padTop-padBot)-(y1-y0)*k)/2 - y0*k;
+  const pts = []; let g = 0;
+  w.main.forEach(si=>{ const s=w.strokes[si]; for(let i=0,pi=0;i<s.length;i+=2,pi++) pts.push({si,pi,x:s[i],y:s[i+1],g:g++}); });
+  const idx = {}; pts.forEach(p => idx[p.si+":"+p.pi] = p.g);
+  return geomCache[w.id] = {k, px:x=>x*k+ox, py:y=>y*k+oy, pts, idx, top: padTop};
+}
+const G_of = (w, c) => geom(w).idx[c[0]+":"+c[1]];
+
+// ---------- drawing ----------
+function letterOfG(g, cutsG){ let k=0; while(k<cutsG.length && g>=cutsG[k]) k++; return k; }
+function draw(){
+  const w = W0(), st = S0(), G = geom(w);
+  ctx.clearRect(0,0,cv.width,cv.height); ctx.lineCap="round"; ctx.lineJoin="round";
+  const cutsG = st.cuts.map(c => G_of(w,c));
+  // path coloured by letter
+  w.main.forEach(si=>{
+    const s = w.strokes[si]; const g0 = G.idx[si+":0"]; ctx.lineWidth = 3;
+    for(let i=2,pi=1;i<s.length;i+=2,pi++){
+      ctx.strokeStyle = COL[letterOfG(g0+pi, cutsG) % 10];
+      ctx.beginPath(); ctx.moveTo(G.px(s[i-2]),G.py(s[i-1])); ctx.lineTo(G.px(s[i]),G.py(s[i+1])); ctx.stroke();
+    }
+  });
+  // delayed strokes
+  w.delayed.forEach(si=>{
+    const s = w.strokes[si], li = st.delayed[si], sel = selD === si;
+    ctx.lineWidth = sel ? 6 : 3.5;
+    ctx.strokeStyle = sel ? "#e00000" : (li >= 0 ? COL[li % 10] : "#aaa");
+    ctx.beginPath(); for(let i=0;i<s.length;i+=2){ const X=G.px(s[i]),Y=G.py(s[i+1]); i?ctx.lineTo(X,Y):ctx.moveTo(X,Y); } ctx.stroke();
+  });
+  // candidate valleys
+  w.cand.forEach(c=>{
+    const p = G.pts[G.idx[c[0]+":"+c[1]]]; if(!p) return;
+    ctx.strokeStyle = `rgba(80,80,80,${0.25+0.65*c[2]})`; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(G.px(p.x),G.py(p.y),3.6,0,7); ctx.stroke();
+  });
+  // letter labels over each letter's span
+  const K = w.letters.length;
+  for(let k=0;k<K;k++){
+    const a = k===0 ? 0 : cutsG[k-1], b = k===K-1 ? G.pts.length-1 : cutsG[k];
+    const mid = G.pts[Math.floor((a+b)/2)];
+    ctx.fillStyle = COL[k%10]; ctx.font = "bold 17px ui-monospace,monospace"; ctx.textAlign = "center";
+    ctx.fillText(w.letters[k], G.px(mid.x), 22);
+  }
+  // markers
+  st.cuts.forEach((c,i)=>{
+    const g = (drag && drag.i===i && drag.g!=null) ? drag.g : cutsG[i]; const p = G.pts[g]; if(!p) return;
+    const unsure = (w.prop.p[i] !== undefined && w.prop.p[i] < 0.35 && !st.edited && st.status==="todo");
+    const r = (drag && drag.i===i) ? 9 : 7;
+    ctx.fillStyle="#000"; ctx.beginPath(); ctx.arc(G.px(p.x),G.py(p.y),r,0,7); ctx.fill();
+    ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(G.px(p.x),G.py(p.y),r-3.4,0,7); ctx.fill();
+    if(unsure){ ctx.strokeStyle="#c25e00"; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(G.px(p.x),G.py(p.y),r+4,0,7); ctx.stroke(); }
+  });
+  if(hover && !drag){ ctx.strokeStyle="#1f5eff"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(G.px(hover.x),G.py(hover.y),11,0,7); ctx.stroke(); }
+}
+
+// ---------- ui ----------
+function statusOf(id){ const s = state[id]; return s.status==="reviewed" ? (s.edited?"edited":"reviewed") : s.status; }
+function counts(){ let r=0,e=0,sk=0; DATA.words.forEach(w=>{ const s=state[w.id]; if(s.status==="reviewed"){ r++; if(s.edited) e++; } else if(s.status==="skipped") sk++; }); return {r,e,sk}; }
+function order(){
+  const mode = $("order").value; let ws = DATA.words.slice();
+  if(mode==="unc") ws.sort((a,b)=>b.unc-a.unc); else if(mode==="conf") ws.sort((a,b)=>a.unc-b.unc); else ws.sort((a,b)=>a.prompt.localeCompare(b.prompt));
+  return ws;
+}
+function renderList(){
+  const hide = $("hide").checked, el = $("list"); el.innerHTML = "";
+  order().forEach(w=>{
+    const st = statusOf(w.id); if(hide && w.id!==cur && (st==="reviewed"||st==="edited"||st==="skipped")) return;
+    const d = document.createElement("div"); d.className = "item"+(w.id===cur?" cur":"");
+    d.innerHTML = `<span>${w.prompt}</span><span class="chip ${st}">${st==="todo"?Math.round((1-w.unc)*100)+"%":st}</span>`;
+    d.onclick = ()=>go(w.id); el.appendChild(d);
+  });
+}
+function ui(){
+  const w = W0(), st = S0();
+  const el = $("word"); el.innerHTML = "";
+  w.letters.forEach((ch,i)=>{
+    const d = document.createElement(selD!==null ? "button":"div"); d.className = "L"+(selD!==null?" btn":"");
+    d.textContent = ch; d.style.borderColor = COL[i%10]; if(selD!==null) d.onclick = ()=>assign(selD,i); el.appendChild(d);
+  });
+  if(selD!==null){ const ig=document.createElement("button"); ig.className="b"; ig.textContent="stray mark (ignore)"; ig.onclick=()=>assign(selD,-1); el.appendChild(ig); }
+  const c = counts(); const total = DATA.words.length;
+  $("prog").textContent = `"${w.prompt}" · ${c.r+c.sk} of ${total} done (${c.e} corrected, ${c.sk} skipped)`;
+  let msg;
+  if(selD!==null) msg = "Click the letter this grey stroke belongs to.";
+  else if(st.status==="skipped") msg = "Skipped. Press R to restore the proposal.";
+  else if(st.status==="reviewed") msg = st.gold ? "Pre-labelled from your gold set." : (st.edited ? "Reviewed (corrected)." : "Reviewed (proposal accepted).");
+  else msg = "Check each black marker sits at the join between its two letters; drag any wrong one to the right valley, then Enter.";
+  $("msg").textContent = msg;
+  renderList(); draw();
+}
+function go(id){ cur = id; hist = []; selD = null; drag = null; ui(); const it = document.querySelector(".item.cur"); if(it) it.scrollIntoView({block:"nearest"}); }
+function nextTodo(){
+  const ws = order(); const i = ws.findIndex(w=>w.id===cur);
+  for(let k=1;k<=ws.length;k++){ const w = ws[(i+k)%ws.length]; if(state[w.id].status==="todo") return w.id; }
+  return null;
+}
+function snapshot(){ hist.push(JSON.stringify({cuts:S0().cuts, delayed:S0().delayed})); if(hist.length>60) hist.shift(); }
+function markTouched(){ const s=S0(); s.touched = true; s.edited = !sameLabel(s, baseline(W0())) || s.edited; }
+function accept(){
+  const s = S0(); s.status = "reviewed"; s.touched = true; s.edited = !sameLabel(s, baseline(W0()));
+  persist(); const n = nextTodo(); if(n) go(n); else ui();
+}
+function skip(){ const s = S0(); s.status = "skipped"; s.touched = true; persist(); const n = nextTodo(); if(n) go(n); else ui(); }
+function reset(){ snapshot(); const w = W0(); state[cur] = {...initial(w), status:"todo", edited:false, touched:true}; if(w.gold) state[cur] = initial(w); persist(); ui(); }
+function undo(){ if(!hist.length) return; const o = JSON.parse(hist.pop()); S0().cuts = o.cuts; S0().delayed = o.delayed; persist(); ui(); }
+function assign(si,li){ snapshot(); S0().delayed[si] = li; selD = null; markTouched(); persist(); ui(); }
+
+// ---------- pointer interaction ----------
+function pos(ev){ const r = cv.getBoundingClientRect(); return {x:(ev.clientX-r.left)*cv.width/r.width, y:(ev.clientY-r.top)*cv.height/r.height}; }
+function markerAt(m){
+  const w = W0(), G = geom(w); let best=-1, bd=18;
+  S0().cuts.forEach((c,i)=>{ const p = G.pts[G_of(w,c)]; const d = Math.hypot(G.px(p.x)-m.x, G.py(p.y)-m.y); if(d<bd){bd=d;best=i;} });
+  return best;
+}
+function delayedAt(m){
+  const w = W0(), G = geom(w); let best=null, bd=14;
+  w.delayed.forEach(si=>{ const s=w.strokes[si]; for(let i=0;i<s.length;i+=2){ const d=Math.hypot(G.px(s[i])-m.x,G.py(s[i+1])-m.y); if(d<bd){bd=d;best=si;} } });
+  return best;
+}
+function snapTarget(m, i, free){
+  const w = W0(), st = S0(), G = geom(w);
+  const lo = (i>0 ? G_of(w, st.cuts[i-1]) : 0) + 3, hi = (i<st.cuts.length-1 ? G_of(w, st.cuts[i+1]) : G.pts.length-1) - 3;
+  let best=null, bd=free?1e9:70;
+  if(free){ G.pts.forEach(p=>{ if(p.g<lo||p.g>hi) return; const d=Math.hypot(G.px(p.x)-m.x,G.py(p.y)-m.y); if(d<bd){bd=d;best=p.g;} }); return best; }
+  w.cand.forEach(c=>{ const g = G.idx[c[0]+":"+c[1]]; if(g===undefined||g<lo||g>hi) return; const p=G.pts[g]; const d=Math.hypot(G.px(p.x)-m.x,G.py(p.y)-m.y); if(d<bd){bd=d;best=g;} });
+  return best;
+}
+cv.addEventListener("pointerdown", ev=>{
+  const m = pos(ev); const i = markerAt(m);
+  if(i>=0){ drag = {i, g:null, moved:false}; cv.setPointerCapture(ev.pointerId); selD=null; return; }
+  const d = delayedAt(m); if(d!==null){ selD = (selD===d ? null : d); ui(); }
+});
+cv.addEventListener("pointermove", ev=>{
+  const m = pos(ev);
+  if(drag){ const g = snapTarget(m, drag.i, ev.shiftKey); if(g!==null){ drag.g = g; drag.moved = true; } draw(); return; }
+  const w = W0(), G = geom(w); hover = null;
+  if(markerAt(m)>=0) cv.style.cursor = "grab"; else if(delayedAt(m)!==null) cv.style.cursor = "pointer"; else cv.style.cursor = "default";
+  draw();
+});
+cv.addEventListener("pointerup", ev=>{
+  if(!drag) return; const w = W0(), G = geom(w), i = drag.i;
+  if(drag.moved && drag.g!==null){ const p = G.pts[drag.g]; snapshot(); S0().cuts[i] = [p.si,p.pi]; markTouched(); persist(); }
+  drag = null; ui();
+});
+document.addEventListener("keydown", ev=>{
+  if(ev.target.tagName==="SELECT") return;
+  if(ev.key==="Enter"){ ev.preventDefault(); accept(); }
+  else if(ev.key==="Backspace" || (ev.key==="z" && (ev.ctrlKey||ev.metaKey))){ ev.preventDefault(); undo(); }
+  else if(ev.key==="s"||ev.key==="S") skip();
+  else if(ev.key==="r"||ev.key==="R") reset();
+  else if(ev.key==="Escape"){ selD=null; ui(); }
+  else if(ev.key==="ArrowRight") step(1); else if(ev.key==="ArrowLeft") step(-1);
+});
+function step(d){ const ws = order(); const i = ws.findIndex(w=>w.id===cur); go(ws[(i+d+ws.length)%ws.length].id); }
+$("accept").onclick = accept; $("undo").onclick = undo; $("reset").onclick = reset; $("skip").onclick = skip;
+$("prev").onclick = ()=>step(-1); $("next").onclick = ()=>step(1);
+$("order").onchange = renderList; $("hide").onchange = renderList;
+
+// ---------- export / import ----------
+$("export").onclick = ()=>{
+  const words = [];
+  DATA.words.forEach(w=>{ const s = state[w.id];
+    if(s.status==="todo") return;
+    if(s.gold && !s.touched) return;      // untouched gold is already in gold-boundaries.json
+    words.push({sample_id:w.id, prompt:w.prompt, skipped:s.status==="skipped", main_strokes:w.main, edited:!!s.edited, source:"review-ui",
+      cuts: s.status==="skipped" ? [] : s.cuts.map(c=>({stroke_index:c[0],point_index:c[1]})),
+      delayed: s.status==="skipped" ? [] : w.delayed.map(si=>({stroke_index:si,letter_index:s.delayed[si]}))}); });
+  const out = {format:"handwriting-gold/1", capture_sha256:SHA, exported_at:new Date().toISOString(), words};
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:"application/json"}));
+  a.download = "reviewed-boundaries.json"; a.click();
+};
+$("import").onclick = ()=>$("file").click();
+$("file").onchange = ev=>{
+  const f = ev.target.files[0]; if(!f) return; const r = new FileReader();
+  r.onload = ()=>{ try{
+    const d = JSON.parse(r.result); if(d.capture_sha256!==SHA){ alert("This file is for a different capture."); return; }
+    let n=0; d.words.forEach(x=>{ const w = W[x.sample_id]; if(!w) return;
+      state[w.id] = x.skipped ? {cuts:w.prop.cuts, delayed:{...w.prop.delayed}, status:"skipped", edited:false, touched:true}
+        : {cuts:x.cuts.map(c=>[c.stroke_index,c.point_index]), delayed:Object.fromEntries(x.delayed.map(d=>[d.stroke_index,d.letter_index])), status:"reviewed", edited:!!x.edited, touched:true}; n++; });
+    persist(); ui(); alert("Imported "+n+" words."); } catch(e){ alert("Could not read that file."); } };
+  r.readAsText(f);
+};
+(function(){ const n = (function(){ const ws = order(); const w = ws.find(w=>state[w.id].status==="todo"); return w?w.id:ws[0].id; })(); go(n); })();
+</script></body></html>
