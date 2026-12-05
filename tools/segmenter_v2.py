@@ -15,6 +15,7 @@ Method (all geometry is in mm, y grows downward on the tablet):
 from __future__ import annotations
 
 import math
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -23,8 +24,25 @@ from scipy.signal import find_peaks
 
 try:
     from .glyph_annotations import parse_stroke_points
+    from . import cut_model as _cm
 except ImportError:  # run as a script from tools/
     from glyph_annotations import parse_stroke_points
+    import cut_model as _cm
+
+CUT_MODEL = None  # optional learned scorer for candidate cuts (see cut_model.py)
+DEFAULT_MODEL_PATH = Path(__file__).resolve().parents[1] / "data/models/cut_model.json"
+
+
+def set_cut_model(model):
+    global CUT_MODEL
+    CUT_MODEL = model
+
+
+def load_default_model():
+    """Load the shipped cut model (fit on all gold words) and use the weights it was validated with."""
+    if DEFAULT_MODEL_PATH.exists():
+        set_cut_model(_cm.CutModel.load(DEFAULT_MODEL_PATH))
+        PARAMS.update({"model_weight": 2.0, "width_weight": 1.0})
 
 # Typical letter width in x-height-agnostic units; the per-word scale absorbs
 # the writer's actual size. Values describe the x-extent of the letter body.
@@ -99,41 +117,58 @@ def estimate_lines(y: np.ndarray) -> tuple[float, float, float]:
     return base, base - xh, xh
 
 
-def candidate_cuts(x, y, t, join_idx, xh, base, xline):
-    """Return sorted candidate indices (excluding 0 and n-1) and a per-index cost."""
+PARAMS = {
+    "valley_prom": 0.15,  # min valley prominence, in x-heights
+    "cut_y_center": 0.0,  # preferred cut height relative to baseline, in x-heights (negative = above)
+    "cut_y_weight": 0.5,
+    "cut_below_weight": 0.0,  # extra penalty for valleys below the baseline (descender bottoms)
+    "cut_below_start": 0.35,
+    "cut_prom_bonus": 2.0,
+    "cut_speed_weight": 0,
+    "join_bonus": 2.0,
+    "width_weight": 0.5,
+    "vert_weight": 1.5,
+    "model_weight": 1.0,   # weight on the learned cut log-odds when a cut model is set
+}
+
+
+def valley_candidates(x, y, t, join_idx, xh):
+    """Valleys of y plus pen-lift joins. Returns (sorted indices, prominence dict, speed/median-speed array)."""
     n = len(x)
-    cands = set()
-    prom_y = max(0.2 * xh, 0.12)
-    for sig in (y, -y):
-        pk, _ = find_peaks(sig, prominence=prom_y)
-        cands.update(int(i) for i in pk)
-    for sig in (x, -x):
-        pk, _ = find_peaks(sig, prominence=max(0.2 * xh, 0.12))
-        cands.update(int(i) for i in pk)
+    pk, props = find_peaks(y, prominence=max(PARAMS["valley_prom"] * xh, 0.1))
+    prom = {int(i): float(pr) for i, pr in zip(pk, props["prominences"])}
+    cands = {int(i) for i in pk} | {int(i) for i in join_idx}
     dt = np.maximum(np.diff(t, prepend=t[0]), 1.0)
-    speed = np.hypot(np.gradient(x), np.gradient(y)) / dt
-    speed_s = _smooth(speed, 5)
-    pk, _ = find_peaks(-speed_s, prominence=0.15 * (np.median(speed_s) + 1e-6))
-    cands.update(int(i) for i in pk)
-    cands.update(int(i) for i in join_idx)
-    cands = sorted(c for c in cands if 3 <= c <= n - 4)
-    # thin: keep at least ~2 samples apart, prefer lower cost
-    med_speed = float(np.median(speed_s)) + 1e-6
+    speed_s = _smooth(np.hypot(np.gradient(x), np.gradient(y)) / dt, 5)
+    ratio = speed_s / (float(np.median(speed_s)) + 1e-6)
+    return sorted(c for c in cands if 3 <= c <= n - 4), prom, ratio
+
+
+def candidate_cuts(x, y, t, join_idx, xh, base, xline):
+    """Candidate cuts are valleys of y (bottoms of the writing, y grows downward) plus pen-lift joins.
+
+    Hand-labelled boundaries sit at these valleys (92% within 0.7 x-height; ~1.9 valleys per needed cut),
+    so the DP's job is to choose which valleys, not to invent cut positions. With a learned cut model set,
+    a candidate's cost is its negative log-odds of being a boundary; otherwise a hand-set heuristic is used.
+    """
+    P = PARAMS
+    ordered, prom, ratio = valley_candidates(x, y, t, join_idx, xh)
     cost = {}
-    for c in cands:
-        near_line = min(abs(y[c] - base), abs(y[c] - xline)) / xh
-        c_cost = 2.0 * near_line ** 2 + 0.4 * min(speed_s[c] / med_speed, 3.0)
+    if CUT_MODEL is not None and ordered:
+        feats = _cm.candidate_features(x, y, ratio, ordered, prom, set(join_idx), base, xh)
+        for c, v in zip(ordered, CUT_MODEL.log_odds(feats)):
+            cost[c] = -P["model_weight"] * float(v)
+        return ordered, cost
+    for c in ordered:
+        rel_y = (y[c] - base) / xh - P["cut_y_center"]
+        # valleys well below the baseline are descender-loop bottoms inside g/j/p/q/y/z, not letter joins
+        c_cost = (P["cut_y_weight"] * rel_y ** 2 + P["cut_below_weight"] * max(0.0, rel_y - P["cut_below_start"]) ** 2
+                  - P["cut_prom_bonus"] * min(prom.get(c, 0.0) / xh, 1.0)
+                  + P["cut_speed_weight"] * min(ratio[c], 3.0))
         if c in join_idx:
-            c_cost -= 0.6
+            c_cost -= P["join_bonus"]
         cost[c] = c_cost
-    thinned = []
-    for c in cands:
-        if thinned and c - thinned[-1] < 3:
-            if cost[c] < cost[thinned[-1]]:
-                thinned[-1] = c
-            continue
-        thinned.append(c)
-    return thinned, cost
+    return ordered, cost
 
 
 def align(letters, x, y, cands, cand_cost, base, xline, xh):
@@ -166,17 +201,17 @@ def align(letters, x, y, cands, cand_cost, base, xline, xh):
             return 50.0
         w = seg_max_x[i, j] - seg_min_x[i, j]
         exp = scale * letter_prior(ch)
-        c = ((w - exp) / (0.45 * exp + 0.2 * scale)) ** 2
+        c = PARAMS["width_weight"] * ((w - exp) / (0.45 * exp + 0.2 * scale)) ** 2
         up = (base - seg_min_y[i, j]) / xh
         dn = (seg_max_y[i, j] - base) / xh
         if is_ascender(ch):
-            c += 1.5 * max(0.0, 1.35 - up) ** 2
+            c += PARAMS["vert_weight"] * max(0.0, 1.35 - up) ** 2
         else:
-            c += 1.5 * max(0.0, up - 1.45) ** 2
+            c += PARAMS["vert_weight"] * max(0.0, up - 1.45) ** 2
         if is_descender(ch):
-            c += 1.5 * max(0.0, 0.35 - dn) ** 2
+            c += PARAMS["vert_weight"] * max(0.0, 0.35 - dn) ** 2
         elif ch != "f":
-            c += 1.5 * max(0.0, dn - 0.55) ** 2
+            c += PARAMS["vert_weight"] * max(0.0, dn - 0.55) ** 2
         return c
 
     INF = 1e18
@@ -297,3 +332,6 @@ def segment_sample(sample: dict[str, Any]) -> dict[str, Any]:
                    "n_candidates": len(cands), "main_strokes": main_idx, "delayed_strokes": delayed_idx,
                    "main_path_owner": owner})
     return result
+
+
+load_default_model()
