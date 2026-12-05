@@ -329,7 +329,8 @@ def segment_sample(sample: dict[str, Any]) -> dict[str, Any]:
     word_cost = total / len(letters)
     result.update({"ok": True, "letters": out_letters, "baseline": base, "xline": xline, "xh": xh,
                    "cuts": [int(c) for c in cuts], "word_cost": float(word_cost),
-                   "n_candidates": len(cands), "main_strokes": main_idx, "delayed_strokes": delayed_idx,
+                   "n_candidates": len(cands), "candidate_costs": {int(c): float(v) for c, v in cost.items()},
+                   "main_strokes": main_idx, "delayed_strokes": delayed_idx,
                    "main_path_owner": owner})
     return result
 
