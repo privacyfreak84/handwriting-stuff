@@ -5,7 +5,7 @@ A stroke-based handwriting renderer built from the writer's own tablet capture a
 ## Current status
 
 - **Phase 1:** capture audit and reference comparison complete: 159 samples, 480 strokes, 107,733 points.
-- **Phase 2 (in progress, exit criteria not met):** the annotation schema, validator and review server are built and tested. The automatic letter-cut proposer is only a proportional x-width split (confidence 0.25). A first-pass review flagged 135 of 159 samples as needing fixes (24 approved). Segmenter v2 (`tools/segmenter_v2.py`) now cuts at real pen valleys and, on held-out hand-labelled gold, gets 55% of letters right versus 38% for the old split; that is a good starting point for review but not automatic quality. Next: a review UI that starts from v2 proposals; see [ROADMAP.md](ROADMAP.md) and `reports/phase2/segmenter-v2-eval.md`.
+- **Phase 2 (in progress, exit criteria not met):** the annotation schema, validator and review server are built and tested. The automatic letter-cut proposer is only a proportional x-width split (confidence 0.25). A first-pass review flagged 135 of 159 samples as needing fixes (24 approved). Segmenter v2 (`tools/segmenter_v2.py`) now cuts at real pen valleys and, on held-out hand-labelled gold, gets 55% of letters right versus 38% for the old split; that is a good starting point for review but not automatic quality. A review UI that starts from v2 proposals is built (`tools/review_ui.html`); next is reviewing all words with it and retraining; see [ROADMAP.md](ROADMAP.md) and `reports/phase2/segmenter-v2-eval.md`.
 - **Later:** targeted recapture, synthesis, page composition and vector PDF.
 
 ## Start here

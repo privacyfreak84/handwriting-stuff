@@ -36,7 +36,9 @@ Build a personal handwriting renderer from the supplied paper references and dig
 - [x] Generate provisional character cuts from prompt text (x-proportional baseline only; fails on long or looped cursive words).
 - [x] Hand-label a gold set (34 words, 242 boundaries, `data/gold/gold-boundaries.json`) and score every segmenter against it (`tools/gold_eval.py`; dev/test split).
 - [ ] Segmenter v2 (`tools/segmenter_v2.py`, first version built: candidate cuts from pen geometry, DP alignment to the prompt, delayed-stroke assignment; invariant tests pass). Measured on held-out gold: 55% of letters correct (old split: 38%), so the full-automation gate is not met; see `reports/phase2/segmenter-v2-eval.md`.
-- [ ] Review UI v2: draggable 1-D cut markers, words ordered by segmenter confidence.
+- [x] Review UI v2 (`tools/review_ui.html`, built by `tools/build_review_ui.py`): v2 proposals, draggable markers that snap to candidate valleys (Shift = free), click-to-reassign dots, words ordered by model confidence, autosave, export/import. Exports feed `tools/boundaries_to_annotations.py` (schema-valid annotations).
+- [ ] Review all 150 alphabetic-prompt samples with the UI, then retrain the cut scorer on the corrected labels and re-measure on the held-out gold half.
+- [ ] Exit test: build the glyph bank, assemble unseen text to SVG, produce the coverage report.
 - [ ] Review flagged boundaries, ambiguous cursive joins, dots, crossbars and stray marks; preserve supported connected sequences (for example th, ti, in, ng, al, er, ch, st).
 - [ ] Label beginning, medial, final, capital and speed-related variants where evidence supports them.
 - [x] Keep annotations and corrections separate from the immutable raw export.
