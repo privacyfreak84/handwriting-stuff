@@ -1,0 +1,1627 @@
+{
+ "format": "handwriting-gold/1",
+ "capture_sha256": "b61681fb4e57b5f9e028943e6001bef28a8e0f3e07ddb42bbc8c493e5a97d4cd",
+ "exported_at": "2026-12-05T15:37:05.892Z",
+ "words": [
+  {
+   "sample_id": "mx90m9rhm2373",
+   "prompt": "Semiconductors",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 111
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 168
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 319
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 408
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 522
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 660
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 772
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 893
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 987
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 1040
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 1099
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 1203
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 1280
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 0
+    },
+    {
+     "stroke_index": 2,
+     "letter_index": 0
+    },
+    {
+     "stroke_index": 3,
+     "letter_index": 3
+    }
+   ]
+  },
+  {
+   "sample_id": "mx90elth5ufze",
+   "prompt": "conductivity",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 35
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 114
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 194
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 282
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 368
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 414
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 472
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 516
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 605
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 643
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 697
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 10
+    },
+    {
+     "stroke_index": 2,
+     "letter_index": 7
+    },
+    {
+     "stroke_index": 3,
+     "letter_index": 6
+    },
+    {
+     "stroke_index": 4,
+     "letter_index": 9
+    },
+    {
+     "stroke_index": 5,
+     "letter_index": 10
+    }
+   ]
+  },
+  {
+   "sample_id": "mx909gozfb3ov",
+   "prompt": "interconnect",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 51
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 179
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 252
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 321
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 444
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 540
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 692
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 808
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 923
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 981
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 1065
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 11
+    },
+    {
+     "stroke_index": 2,
+     "letter_index": 0
+    },
+    {
+     "stroke_index": 3,
+     "letter_index": 2
+    }
+   ]
+  },
+  {
+   "sample_id": "mx90gbpv895ts",
+   "prompt": "Breakdown",
+   "skipped": true,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [],
+   "delayed": []
+  },
+  {
+   "sample_id": "mx90kvfcf5tst",
+   "prompt": "Dielectric",
+   "skipped": false,
+   "main_strokes": [
+    0,
+    2
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 151
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 205
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 269
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 82
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 138
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 220
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 277
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 358
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 401
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 1
+    },
+    {
+     "stroke_index": 3,
+     "letter_index": 8
+    },
+    {
+     "stroke_index": 4,
+     "letter_index": 6
+    }
+   ]
+  },
+  {
+   "sample_id": "mx90gw8hagbh5",
+   "prompt": "Insulators",
+   "skipped": false,
+   "main_strokes": [
+    0,
+    1
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 117
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 212
+    },
+    {
+     "stroke_index": 1,
+     "point_index": 26
+    },
+    {
+     "stroke_index": 1,
+     "point_index": 109
+    },
+    {
+     "stroke_index": 1,
+     "point_index": 183
+    },
+    {
+     "stroke_index": 1,
+     "point_index": 328
+    },
+    {
+     "stroke_index": 1,
+     "point_index": 380
+    },
+    {
+     "stroke_index": 1,
+     "point_index": 461
+    },
+    {
+     "stroke_index": 1,
+     "point_index": 522
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 2,
+     "letter_index": 6
+    },
+    {
+     "stroke_index": 3,
+     "letter_index": -1
+    }
+   ]
+  },
+  {
+   "sample_id": "mx90jul3s40wf",
+   "prompt": "resistance",
+   "skipped": false,
+   "main_strokes": [
+    0,
+    2,
+    3
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 103
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 158
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 233
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 284
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 353
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 74
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 191
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 291
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 347
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 3
+    }
+   ]
+  },
+  {
+   "sample_id": "mx90gjwuaejwb",
+   "prompt": "vibration",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 77
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 123
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 240
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 319
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 499
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 553
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 590
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 673
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 6
+    },
+    {
+     "stroke_index": 2,
+     "letter_index": 5
+    },
+    {
+     "stroke_index": 3,
+     "letter_index": 1
+    }
+   ]
+  },
+  {
+   "sample_id": "mx90kbouc1lxs",
+   "prompt": "oxidation",
+   "skipped": true,
+   "main_strokes": [
+    0,
+    1
+   ],
+   "cuts": [],
+   "delayed": []
+  },
+  {
+   "sample_id": "mx90jz12pp5i4",
+   "prompt": "magnetic",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 132
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 258
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 419
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 519
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 578
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 638
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 685
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 6
+    },
+    {
+     "stroke_index": 2,
+     "letter_index": 5
+    }
+   ]
+  },
+  {
+   "sample_id": "mx90j17qrc5p1",
+   "prompt": "physical",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 112
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 211
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 329
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 413
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 461
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 529
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 637
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 4
+    }
+   ]
+  },
+  {
+   "sample_id": "mx90lja3ol8dy",
+   "prompt": "pressure",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 114
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 199
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 249
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 318
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 395
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 486
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 563
+    }
+   ],
+   "delayed": []
+  },
+  {
+   "sample_id": "mx909tdg0ucc6",
+   "prompt": "plastic",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 149
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 220
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 369
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 465
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 522
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 572
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 5
+    },
+    {
+     "stroke_index": 2,
+     "letter_index": 4
+    }
+   ]
+  },
+  {
+   "sample_id": "mx90k4f1178xm",
+   "prompt": "humidity",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 98
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 189
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 329
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 376
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 518
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 559
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 614
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 6
+    },
+    {
+     "stroke_index": 2,
+     "letter_index": 5
+    },
+    {
+     "stroke_index": 3,
+     "letter_index": 3
+    }
+   ]
+  },
+  {
+   "sample_id": "mx90e0q0nlyff",
+   "prompt": "properly",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 100
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 179
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 260
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 385
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 442
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 518
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 572
+    }
+   ],
+   "delayed": []
+  },
+  {
+   "sample_id": "mx90kfr3ea6bx",
+   "prompt": "quickly",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 113
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 212
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 264
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 339
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 497
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 551
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 2
+    }
+   ]
+  },
+  {
+   "sample_id": "mx90d72owc9nw",
+   "prompt": "radiation",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 116
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 258
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 427
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 537
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 701
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 767
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 813
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 921
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 6
+    },
+    {
+     "stroke_index": 2,
+     "letter_index": 5
+    },
+    {
+     "stroke_index": 3,
+     "letter_index": 3
+    }
+   ]
+  },
+  {
+   "sample_id": "mx906ygxr55nh",
+   "prompt": "repeated",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 122
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 180
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 353
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 434
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 598
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 690
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 762
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 5
+    }
+   ]
+  },
+  {
+   "sample_id": "mx90m1ppddts0",
+   "prompt": "corrosion",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 49
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 141
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 222
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 307
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 405
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 514
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 565
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 668
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 6
+    }
+   ]
+  },
+  {
+   "sample_id": "mx90ctycrbu2j",
+   "prompt": "ferrites",
+   "skipped": false,
+   "main_strokes": [
+    0,
+    2
+   ],
+   "cuts": [
+    {
+     "stroke_index": 2,
+     "point_index": 18
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 93
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 177
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 247
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 302
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 371
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 435
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 0
+    },
+    {
+     "stroke_index": 3,
+     "letter_index": 5
+    },
+    {
+     "stroke_index": 4,
+     "letter_index": 4
+    }
+   ]
+  },
+  {
+   "sample_id": "mx90jcxh1ewal",
+   "prompt": "fatigue",
+   "skipped": false,
+   "main_strokes": [
+    0,
+    2
+   ],
+   "cuts": [
+    {
+     "stroke_index": 2,
+     "point_index": 14
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 102
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 149
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 191
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 302
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 386
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 0
+    },
+    {
+     "stroke_index": 3,
+     "letter_index": 3
+    },
+    {
+     "stroke_index": 4,
+     "letter_index": 2
+    }
+   ]
+  },
+  {
+   "sample_id": "mx90j5b6j1g3q",
+   "prompt": "damages",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 83
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 201
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 332
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 458
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 611
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 673
+    }
+   ],
+   "delayed": []
+  },
+  {
+   "sample_id": "mx90n99owhk1q",
+   "prompt": "hillocks",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 145
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 201
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 269
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 335
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 450
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 544
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 751
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 1
+    }
+   ]
+  },
+  {
+   "sample_id": "mx905juwpnay3",
+   "prompt": "cracks",
+   "skipped": false,
+   "main_strokes": [
+    0,
+    1
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 83
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 200
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 389
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 490
+    },
+    {
+     "stroke_index": 1,
+     "point_index": 51
+    }
+   ],
+   "delayed": []
+  },
+  {
+   "sample_id": "mx906msp7ymnp",
+   "prompt": "Copper",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 92
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 244
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 409
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 561
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 651
+    }
+   ],
+   "delayed": []
+  },
+  {
+   "sample_id": "mx90inyxznt22",
+   "prompt": "heating",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 105
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 173
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 318
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 376
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 417
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 514
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 4
+    },
+    {
+     "stroke_index": 2,
+     "letter_index": 3
+    }
+   ]
+  },
+  {
+   "sample_id": "mx90l60blmt76",
+   "prompt": "conductor",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 41
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 124
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 212
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 306
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 392
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 437
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 488
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 574
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 6
+    }
+   ]
+  },
+  {
+   "sample_id": "mx90e7own88ji",
+   "prompt": "between",
+   "skipped": false,
+   "main_strokes": [
+    0,
+    1
+   ],
+   "cuts": [
+    {
+     "stroke_index": 1,
+     "point_index": 26
+    },
+    {
+     "stroke_index": 1,
+     "point_index": 78
+    },
+    {
+     "stroke_index": 1,
+     "point_index": 132
+    },
+    {
+     "stroke_index": 1,
+     "point_index": 256
+    },
+    {
+     "stroke_index": 1,
+     "point_index": 305
+    },
+    {
+     "stroke_index": 1,
+     "point_index": 359
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 2,
+     "letter_index": 2
+    },
+    {
+     "stroke_index": 3,
+     "letter_index": 6
+    },
+    {
+     "stroke_index": 4,
+     "letter_index": 6
+    },
+    {
+     "stroke_index": 5,
+     "letter_index": 6
+    }
+   ]
+  },
+  {
+   "sample_id": "mx90b9174hby6",
+   "prompt": "charge",
+   "skipped": false,
+   "main_strokes": [
+    0,
+    1,
+    2
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 63
+    },
+    {
+     "stroke_index": 1,
+     "point_index": 47
+    },
+    {
+     "stroke_index": 1,
+     "point_index": 184
+    },
+    {
+     "stroke_index": 1,
+     "point_index": 267
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 78
+    }
+   ],
+   "delayed": []
+  },
+  {
+   "sample_id": "mx90i0rwefb8d",
+   "prompt": "current",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 47
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 139
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 219
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 305
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 357
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 449
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 6
+    }
+   ]
+  },
+  {
+   "sample_id": "mx90gnkrzcm28",
+   "prompt": "density",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 82
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 131
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 228
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 314
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 358
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 413
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 5
+    },
+    {
+     "stroke_index": 2,
+     "letter_index": 4
+    }
+   ]
+  },
+  {
+   "sample_id": "mx90ihb2nvpr0",
+   "prompt": "surface",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 98
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 183
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 259
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 368
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 486
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 558
+    }
+   ],
+   "delayed": []
+  },
+  {
+   "sample_id": "mx90l8wog11jh",
+   "prompt": "rubber",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 89
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 166
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 280
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 397
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 447
+    }
+   ],
+   "delayed": []
+  },
+  {
+   "sample_id": "mx90n41xrpgy1",
+   "prompt": "Silicon",
+   "skipped": false,
+   "main_strokes": [
+    0,
+    1
+   ],
+   "cuts": [
+    {
+     "stroke_index": 1,
+     "point_index": 24
+    },
+    {
+     "stroke_index": 1,
+     "point_index": 89
+    },
+    {
+     "stroke_index": 1,
+     "point_index": 160
+    },
+    {
+     "stroke_index": 1,
+     "point_index": 217
+    },
+    {
+     "stroke_index": 1,
+     "point_index": 277
+    },
+    {
+     "stroke_index": 1,
+     "point_index": 429
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 2,
+     "letter_index": 3
+    },
+    {
+     "stroke_index": 3,
+     "letter_index": 1
+    }
+   ]
+  },
+  {
+   "sample_id": "mx90kqz9hijtu",
+   "prompt": "Thermal",
+   "skipped": false,
+   "main_strokes": [
+    0
+   ],
+   "cuts": [
+    {
+     "stroke_index": 0,
+     "point_index": 91
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 210
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 278
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 365
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 525
+    },
+    {
+     "stroke_index": 0,
+     "point_index": 664
+    }
+   ],
+   "delayed": []
+  },
+  {
+   "sample_id": "mx90j9g3k8flr",
+   "prompt": "Failure",
+   "skipped": false,
+   "main_strokes": [
+    0,
+    2
+   ],
+   "cuts": [
+    {
+     "stroke_index": 2,
+     "point_index": 15
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 141
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 180
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 226
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 307
+    },
+    {
+     "stroke_index": 2,
+     "point_index": 386
+    }
+   ],
+   "delayed": [
+    {
+     "stroke_index": 1,
+     "letter_index": 0
+    },
+    {
+     "stroke_index": 3,
+     "letter_index": 2
+    }
+   ]
+  }
+ ]
+}
