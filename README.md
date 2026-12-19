@@ -5,8 +5,9 @@ A stroke-based handwriting renderer built from the writer's own tablet capture a
 ## Current status
 
 - **Phase 1:** capture audit and reference comparison complete: 159 samples, 480 strokes, 107,733 points.
-- **Phase 2 (in progress, exit criteria not met):** the annotation schema, validator and review server are built and tested. The automatic letter-cut proposer is only a proportional x-width split (confidence 0.25). A first-pass review flagged 135 of 159 samples as needing fixes (24 approved). Segmenter v2 (`tools/segmenter_v2.py`) now cuts at real pen valleys and, on held-out hand-labelled gold, gets 55% of letters right versus 38% for the old split; that is a good starting point for review but not automatic quality. A review UI that starts from v2 proposals is built (`tools/review_ui.html`); next is reviewing all words with it and retraining; see [ROADMAP.md](ROADMAP.md) and `reports/phase2/segmenter-v2-eval.md`.
-- **Later:** targeted recapture, synthesis, page composition and vector PDF.
+- **Phase 2: complete for lowercase text.** All 150 alphabetic captures are labelled (143 words, 7 skipped as illegible), segmenter v2 with a learned cut scorer gets 62% of letters right unaided on held-out data (old split 38%), and the 943-instance glyph bank assembles unseen lowercase sentences into recognisable handwriting. `reports/phase2/exit-test.md` lists exactly what is missing: 16 capitals, digits, punctuation, and thin letters q z j x v k b w.
+- **Next (Phase 3):** targeted recapture driven by that list.
+- **Later:** synthesis, page composition and vector PDF.
 
 ## Start here
 

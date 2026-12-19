@@ -35,20 +35,21 @@ Build a personal handwriting renderer from the supplied paper references and dig
 - [x] Build a minimal, one-sample-at-a-time review screen modeled on the original capture app; it saves each decision automatically.
 - [x] Generate provisional character cuts from prompt text (x-proportional baseline only; fails on long or looped cursive words).
 - [x] Hand-label a gold set (34 words, 242 boundaries, `data/gold/gold-boundaries.json`) and score every segmenter against it (`tools/gold_eval.py`; dev/test split).
-- [ ] Segmenter v2 (`tools/segmenter_v2.py`, first version built: candidate cuts from pen geometry, DP alignment to the prompt, delayed-stroke assignment; invariant tests pass). Measured on held-out gold: 55% of letters correct (old split: 38%), so the full-automation gate is not met; see `reports/phase2/segmenter-v2-eval.md`.
+- [x] Segmenter v2 (`tools/segmenter_v2.py`: candidate valleys from pen geometry, learned cut scorer, DP alignment to the prompt, delayed-stroke assignment). Held-out gold half: 62% of letters correct (old split: 38%). Full automation gate not met, so review stays in the loop; see `reports/phase2/segmenter-v2-eval.md`.
 - [x] Review UI v2 (`tools/review_ui.html`, built by `tools/build_review_ui.py`): v2 proposals, draggable markers that snap to candidate valleys (Shift = free), click-to-reassign dots, words ordered by model confidence, autosave, export/import. Exports feed `tools/boundaries_to_annotations.py` (schema-valid annotations).
-- [ ] Review all 150 alphabetic-prompt samples with the UI, then retrain the cut scorer on the corrected labels and re-measure on the held-out gold half.
-- [ ] Exit test: build the glyph bank, assemble unseen text to SVG, produce the coverage report.
-- [ ] Review flagged boundaries, ambiguous cursive joins, dots, crossbars and stray marks; preserve supported connected sequences (for example th, ti, in, ng, al, er, ch, st).
-- [ ] Label beginning, medial, final, capital and speed-related variants where evidence supports them.
+- [x] Review all 150 alphabetic-prompt samples with the UI (143 labelled, 7 skipped as illegible), retrain the cut scorer on the corrected labels and re-measure on the held-out gold half (55% to 62%).
+- [x] Exit test: glyph bank (`tools/glyph_bank.py`, 943 instances), text assembler with natural-join selection (`tools/assemble_text.py`), coverage report and SVG samples (`tools/exit_test.py`, `reports/phase2/exit-test.md`).
+- [x] Review boundaries, dots, crossbars and stray marks; natural connected sequences are preserved as neighbour links in the bank (46 of the 50 most common English letter pairs have a natural join).
+- [x] Word-position (initial, medial, final) is recorded per instance and used in selection. Capital and speed-related variants are not labelled yet.
 - [x] Keep annotations and corrections separate from the immutable raw export.
 
-**Exit criteria (not yet met):** a corrected glyph/ligature bank can assemble short unseen text from the current captures, with a glyph-level coverage report that exposes exact deficiencies. A quick whole-word approval is only first-pass triage; flagged cursive and boundary cases still require correction.
+**Exit criteria (met for lowercase text; capitals, digits and punctuation are Phase 3):** a corrected glyph/ligature bank can assemble short unseen text from the current captures, with a glyph-level coverage report that exposes exact deficiencies. A quick whole-word approval is only first-pass triage; flagged cursive and boundary cases still require correction.
 
 ## Phase 3 — Targeted capture augmentation
 
 **Purpose:** fill only the specific gaps revealed by glyph-level inspection, keeping the user's time cost low.
 
+- [ ] Data-driven starting list from `reports/phase2/exit-test.md`: thin lowercase (q 2, z 2, j 4, x 5, v 9, k 9, b 10, w 11 instances), 16 missing capitals (A G H J K L N P Q R U V W X Y Z), all digits and punctuation, and the pairs of/se/ou/me.
 - [ ] Design a targeted prompt set for rare lowercase letters, weak word-position variants, incomplete capitals, punctuation, digits needing better shape coverage, mathematical notation, Greek letters, units and circuit symbols.
 - [ ] Capture multiple natural repetitions and, where useful, deliberate ordinary-speed and faster-writing examples.
 - [ ] Include the missing second sample for Ex- Cu, Al only if that prompt remains useful.
