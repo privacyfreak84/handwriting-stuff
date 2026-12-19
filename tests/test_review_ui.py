@@ -28,10 +28,12 @@ class ReviewPayload(unittest.TestCase):
             self.assertEqual(len(w["prop"]["p"]), len(w["prop"]["cuts"]))
             self.assertTrue(all(0.0 <= c[2] <= 1.0 for c in w["cand"]))
 
-    def test_gold_prelabels_present(self):
-        gold = [w for w in self.words if w["gold"]]
-        self.assertEqual(len(gold), 36)
-        self.assertEqual(sum(1 for w in gold if w["gold"]["skipped"]), 2)
+    def test_prelabels_cover_gold_and_reviewed(self):
+        ids = {w["sample_id"] for f in ("gold-boundaries.json", "reviewed-boundaries.json")
+               for w in json.loads((ROOT / "data/gold" / f).read_text())["words"]}
+        pre = {w["id"] for w in self.words if w["gold"]}
+        self.assertEqual(pre, ids & {w["id"] for w in self.words})
+        self.assertEqual(len(pre), len(self.words))  # every alphabetic sample has a human label or skip
 
     def test_every_delayed_stroke_has_a_proposed_owner(self):
         for w in self.words:

@@ -60,6 +60,9 @@ def word_payload(sample, gold_entry):
 def build():
     cap = json.loads(CAPTURE.read_text()); gold = json.loads(GOLD.read_text())
     gold_by = {w["sample_id"]: w for w in gold["words"]}
+    reviewed_path = ROOT / "data/gold/reviewed-boundaries.json"
+    if reviewed_path.exists():  # earlier review-UI exports are pre-filled too (later file wins)
+        gold_by.update({w["sample_id"]: w for w in json.loads(reviewed_path.read_text())["words"]})
     words = []
     for s in cap["samples"]:
         if not s["prompt"].isalpha(): continue
@@ -68,7 +71,7 @@ def build():
     html = TEMPLATE_PATH.read_text(encoding="utf-8").replace("__DATA__", json.dumps({"words": words}, separators=(",", ":"))) \
                          .replace("__SHA__", sha256_file(CAPTURE))
     OUT.write_text(html, encoding="utf-8")
-    print(f"wrote {OUT} ({OUT.stat().st_size/1024:.0f} KB): {len(words)} words, {sum(1 for w in words if w['gold'])} pre-labelled from gold")
+    print(f"wrote {OUT} ({OUT.stat().st_size/1024:.0f} KB): {len(words)} words, {sum(1 for w in words if w['gold'])} pre-labelled from gold/reviewed labels")
 
 
 if __name__ == "__main__":
