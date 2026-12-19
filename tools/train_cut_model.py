@@ -3,7 +3,9 @@
 
   python tools/train_cut_model.py cv      # leave-one-word-out CV on the dev half (reports DP-level metrics)
   python tools/train_cut_model.py test    # fit on dev half, score once on the held-out test half
-  python tools/train_cut_model.py final   # fit on all gold words and write data/models/cut_model.json
+  python tools/train_cut_model.py final   # fit on all gold + reviewed words and write data/models/cut_model.json
+  python tools/train_cut_model.py cv2     # grouped 5-fold CV on reviewed+dev pool (gold test prompts excluded)
+  python tools/train_cut_model.py test2 MW WW  # fit on pool, score held-out gold test half
 """
 from __future__ import annotations
 import json, sys
@@ -19,6 +21,7 @@ except ImportError:
     from glyph_annotations import parse_stroke_points
 
 MODEL_PATH = Path(__file__).resolve().parents[1] / "data/models/cut_model.json"
+REVIEWED = Path(__file__).resolve().parents[1] / "data/gold/reviewed-boundaries.json"
 cap = json.loads(CAPTURE.read_text()); gold = json.loads(GOLD.read_text())
 BY_ID = {s["id"]: s for s in cap["samples"]}
 
@@ -58,6 +61,24 @@ def report(tag, r):
           f"median err {r['median_err_xh']:.2f} xh | delayed {r['delayed_accuracy']:.0%}")
 
 
+def reviewed_words():
+    """Non-skipped words from the review-UI export (labels started from v2 proposals, so they are anchored)."""
+    if not REVIEWED.exists(): return []
+    return [w for w in json.loads(REVIEWED.read_text())["words"] if not w["skipped"]]
+
+
+def pool(exclude_prompts=()):
+    """Training pool = gold dev half + all reviewed words, minus any sample of an excluded prompt."""
+    merged = {w["sample_id"]: w for w in split_words(gold["words"], "dev")}
+    for w in reviewed_words(): merged[w["sample_id"]] = w
+    return [w for w in merged.values() if w["prompt"] not in exclude_prompts]
+
+
+def grouped_folds(words, k=5):
+    prompts = sorted({w["prompt"] for w in words})
+    return [[w for w in words if prompts.index(w["prompt"]) % k == f] for f in range(k)]
+
+
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "cv"
     dev = split_words(gold["words"], "dev"); test = split_words(gold["words"], "test")
@@ -80,7 +101,30 @@ if __name__ == "__main__":
         S.set_cut_model(None)
         report("TEST heuristic baseline  ", evaluate("v2", verbose=False, words=test))
         report("TEST old x-width split   ", {**evaluate("old", verbose=False, words=test), "delayed_accuracy": 0})
+    elif mode == "cv2":
+        test_prompts = {w["prompt"] for w in test}
+        P = pool(test_prompts); folds = grouped_folds(P)
+        print(f"pool: {len(P)} words (excluding gold-test prompts), grouped 5-fold CV by prompt")
+        for mw in (1.0, 2.0, 3.0):
+            for ww in (0.5, 1.0, 1.5):
+                S.PARAMS.update({"model_weight": mw, "width_weight": ww})
+                ok = tot = 0; bw = bt = 0
+                for f, held in enumerate(folds):
+                    S.set_cut_model(fit_on([w for g, fw in enumerate(folds) if g != f for w in fw]))
+                    r = evaluate("v2", verbose=False, words=held)
+                    ok += r["letters_correct"][0.7] * r["letters_total"]; tot += r["letters_total"]
+                    bw += r["boundary_within"][0.7] * r["boundaries"]; bt += r["boundaries"]
+                print(f"model_weight={mw} width_weight={ww}: letters correct {ok/tot:.1%} | boundaries within 0.7xh {bw/bt:.1%}")
+        S.set_cut_model(None)
+    elif mode == "test2":
+        mw = float(sys.argv[2]); ww = float(sys.argv[3])
+        P = pool({w["prompt"] for w in test}); S.PARAMS.update({"model_weight": mw, "width_weight": ww})
+        S.set_cut_model(fit_on(P))
+        report(f"TEST gold half (fit on {len(P)} reviewed+dev words)", evaluate("v2", verbose=False, words=test))
     elif mode == "final":
         mw = float(sys.argv[2]); ww = float(sys.argv[3])
-        m = fit_on(split_words(gold["words"], "all")); MODEL_PATH.parent.mkdir(parents=True, exist_ok=True); m.save(MODEL_PATH)
+        everything = {w["sample_id"]: w for w in split_words(gold["words"], "all")}
+        everything.update({w["sample_id"]: w for w in reviewed_words()})
+        print(f"fitting final model on {len(everything)} labelled words")
+        m = fit_on(list(everything.values())); MODEL_PATH.parent.mkdir(parents=True, exist_ok=True); m.save(MODEL_PATH)
         print("wrote", MODEL_PATH, "coef:", dict(zip(CM.FEATURES, np.round(m.coef, 2))))

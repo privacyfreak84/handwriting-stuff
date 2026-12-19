@@ -107,7 +107,7 @@ def evaluate(segmenter="v2", gold_path=GOLD, tol_xh=(0.35, 0.7), verbose=True, w
            "median_err_xh": statistics.median(finite), "median_err_mm": statistics.median(errs_mm),
            "boundary_within": {t: sum(e <= t for e in errs_xh) / len(errs_xh) for t in tol_xh},
            "letters_correct": {t: letters_ok[t] / letters_total for t in tol_xh},
-           "delayed_accuracy": (d_ok / d_total) if d_total else None, "delayed_total": d_total, "rows": rows}
+           "delayed_accuracy": (d_ok / d_total) if d_total else None, "delayed_total": d_total, "letters_total": letters_total, "rows": rows}
     if verbose:
         print(f"[{segmenter}/{which}] words={out['words']} boundaries={out['boundaries']} median err = {out['median_err_xh']:.2f} xh ({out['median_err_mm']:.2f} mm)")
         for t in tol_xh:
