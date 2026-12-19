@@ -66,7 +66,7 @@ class CutModelAndGoldGate(unittest.TestCase):
         self.assertEqual(m.bias, again.bias)
 
     def test_heldout_gold_gate(self):
-        """Fit on the dev half only; the test half must beat the old x-width split by a clear margin."""
+        """Fit on reviewed+dev words (gold-test prompts excluded); the gold test half must beat the old split clearly."""
         try:
             import sklearn  # noqa: F401
         except ImportError:
@@ -74,13 +74,18 @@ class CutModelAndGoldGate(unittest.TestCase):
         from tools import segmenter_v2 as S
         from tools import train_cut_model as T
         from tools.gold_eval import evaluate, split_words
-        dev = split_words(T.gold["words"], "dev"); test = split_words(T.gold["words"], "test")
+        test = split_words(T.gold["words"], "test")
+        train = T.pool({w["prompt"] for w in test})
         saved = (S.CUT_MODEL, dict(S.PARAMS))
         try:
-            S.set_cut_model(T.fit_on(dev)); S.PARAMS.update({"model_weight": 2.0, "width_weight": 1.0})
+            S.set_cut_model(T.fit_on(train)); S.PARAMS.update({"model_weight": 1.0, "width_weight": 1.0})
             v2 = evaluate("v2", verbose=False, words=test); old = evaluate("old", verbose=False, words=test)
         finally:
             S.set_cut_model(saved[0]); S.PARAMS.update(saved[1])
-        self.assertGreaterEqual(v2["letters_correct"][0.7], 0.45)
-        self.assertGreater(v2["letters_correct"][0.7], old["letters_correct"][0.7] + 0.08)
+        self.assertGreaterEqual(v2["letters_correct"][0.7], 0.55)
+        self.assertGreater(v2["letters_correct"][0.7], old["letters_correct"][0.7] + 0.12)
         self.assertGreaterEqual(v2["delayed_accuracy"], 0.75)
+
+
+if __name__ == "__main__":
+    unittest.main()
