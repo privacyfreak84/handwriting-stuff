@@ -39,10 +39,10 @@ def set_cut_model(model):
 
 
 def load_default_model():
-    """Load the shipped cut model (fit on all gold words) and use the weights it was validated with."""
+    """Load the shipped cut model (fit on all gold + reviewed words) with the weights chosen by grouped CV."""
     if DEFAULT_MODEL_PATH.exists():
         set_cut_model(_cm.CutModel.load(DEFAULT_MODEL_PATH))
-        PARAMS.update({"model_weight": 2.0, "width_weight": 1.0})
+        PARAMS.update({"model_weight": 1.0, "width_weight": 1.0})
 
 # Typical letter width in x-height-agnostic units; the per-word scale absorbs
 # the writer's actual size. Values describe the x-extent of the letter body.
