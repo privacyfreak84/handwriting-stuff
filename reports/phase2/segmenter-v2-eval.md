@@ -41,3 +41,27 @@ the reviewer nudge cuts between candidate valleys; each correction also becomes 
 
 The shipped `data/models/cut_model.json` is fit on all gold words, so its score on the gold set is in-sample and
 must not be quoted as accuracy; the table above is the honest estimate.
+
+---
+
+## Update: after reviewing all 150 alphabetic samples with the review UI
+
+The review export (`data/gold/reviewed-boundaries.json`: 115 words, 97 corrected, 17 accepted unchanged, 5 skipped)
+completes coverage: 143 labelled words, 7 skipped as illegible. 945 schema-valid annotations are producible from the
+labels (`tools/boundaries_to_annotations.py`).
+
+**Caveat on the reviewed labels:** they started from v2's proposals, so on genuinely ambiguous joins the reviewer may
+have left the proposal in place (anchoring). Scores measured against them flatter v2. The gold labels were made from
+scratch and are the honest yardstick.
+
+| Evaluation | v2 letters correct | Boundaries within 0.7 xh | Old split letters correct |
+|---|---|---|---|
+| Earlier model (16 training words), reviewed words it never saw, 559 boundaries (anchored labels) | 61% | 68% | 38% |
+| Grouped 5-fold CV by prompt on the 109-word pool (anchored labels, gold-test prompts excluded) | 67% | 73% | n/a |
+| **Retrained on 109 reviewed+dev words, scored on the untouched gold test half (17 words, from-scratch labels)** | **62%** | **69%** | 38% |
+
+Going from 16 to 109 training words moved the honest held-out score from 55% to 62% letters correct. Cross-validation
+preferred model_weight 1.0 / width_weight 1.0 (differences between grid cells are a few points, i.e. noise-level); two
+settings tried on the test half gave the same 62%, so the result is not sensitive to that choice. The ceiling for a
+valley-based method is about 90%, so valley selection is still the gap, and gains from more labels are flattening.
+The shipped `data/models/cut_model.json` is fit on all 143 labelled words (in-sample for those words).
